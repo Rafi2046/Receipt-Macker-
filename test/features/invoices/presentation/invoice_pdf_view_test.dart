@@ -115,7 +115,8 @@ void main() {
     expect(find.text('INV-0001'), findsOneWidget, reason: 'title');
     expect(find.text('Draft'), findsOneWidget, reason: 'status');
     expect(find.text('No client'), findsOneWidget);
-    for (final action in ['Download', 'Print', 'Edit', 'Customize']) {
+    expect(find.text('Save PDF'), findsOneWidget);
+    for (final action in ['Print', 'Edit', 'Customize']) {
       expect(find.text(action), findsOneWidget);
     }
   });

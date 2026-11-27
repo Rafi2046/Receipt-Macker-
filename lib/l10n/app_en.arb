@@ -1163,5 +1163,6 @@
   "markUnpaidTitle": "Mark as unpaid?",
   "markUnpaidMessage": "This removes the {count} recorded payment(s) of {amount} from this invoice.",
   "@markUnpaidMessage": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
-  "markUnpaidConfirm": "Remove payments"
+  "markUnpaidConfirm": "Remove payments",
+  "previewSavePdf": "Save PDF"
 }

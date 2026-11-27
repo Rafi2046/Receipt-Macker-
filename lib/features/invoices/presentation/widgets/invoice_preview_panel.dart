@@ -15,7 +15,7 @@ import 'invoice_status_chip.dart';
 
 /// What the user can do with a saved invoice, under its PDF preview:
 /// the due date and status (tap to change it), the amount owed, the
-/// client, a Send button and four quick actions.
+/// client, Save and Send buttons, and three quick actions.
 class InvoicePreviewPanel extends StatelessWidget {
   const InvoicePreviewPanel({
     required this.detail,
@@ -110,19 +110,33 @@ class InvoicePreviewPanel extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                label: l10n.previewSendInvoice,
-                icon: AppIcons.send,
-                expand: true,
-                onPressed: ready ? onSend : null,
+              Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  // Keep a copy on this phone (Downloads or any folder).
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(
+                      label: l10n.previewSavePdf,
+                      icon: AppIcons.download,
+                      variant: AppButtonVariant.tonal,
+                      expand: true,
+                      onPressed: ready ? onDownload : null,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: AppButton(
+                      label: l10n.previewSendInvoice,
+                      icon: AppIcons.send,
+                      expand: true,
+                      onPressed: ready ? onSend : null,
+                    ),
+                  ),
+                ],
               ),
               Row(
                 children: [
-                  _Action(
-                    icon: AppIcons.download,
-                    label: l10n.previewDownload,
-                    onTap: ready ? onDownload : null,
-                  ),
                   _Action(
                     icon: AppIcons.print,
                     label: l10n.previewPrint,

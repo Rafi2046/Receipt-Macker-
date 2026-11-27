@@ -992,5 +992,6 @@
   "previewMarkedUnpaid": "অপরিশোধিত হিসেবে চিহ্নিত হয়েছে",
   "markUnpaidTitle": "অপরিশোধিত করবেন?",
   "markUnpaidMessage": "এই ইনভয়েসের {count}টি পেমেন্ট ({amount}) মুছে যাবে।",
-  "markUnpaidConfirm": "পেমেন্ট মুছুন"
+  "markUnpaidConfirm": "পেমেন্ট মুছুন",
+  "previewSavePdf": "PDF সেভ"
 }
