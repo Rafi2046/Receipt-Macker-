@@ -12,6 +12,7 @@ import '../../domain/models/discount_type.dart';
 import '../../domain/models/invoice.dart';
 import '../../domain/models/invoice_status.dart';
 import '../../domain/models/invoice_totals.dart';
+import '../../invoice_stamp_label.dart';
 
 /// Builds the printable document of an invoice: every label in the PDF's
 /// language and every number, date and amount formatted for it.
@@ -26,15 +27,8 @@ class InvoicePdfMapper {
   static const String _pages = '\u0002';
 
   /// Filter-aligned stamp text for the PDF badge and watermark.
-  /// `sent` uses Unpaid so it matches the list filter language.
   static String stampLabel(AppLocalizations l10n, InvoiceStatus status) =>
-      switch (status) {
-        InvoiceStatus.draft => l10n.statusDraft,
-        InvoiceStatus.sent => l10n.filterUnpaid,
-        InvoiceStatus.partiallyPaid => l10n.statusPartiallyPaid,
-        InvoiceStatus.paid => l10n.statusPaid,
-        InvoiceStatus.overdue => l10n.statusOverdue,
-      };
+      invoiceStampLabel(l10n, status);
 
   PdfDocument map({
     required Invoice invoice,

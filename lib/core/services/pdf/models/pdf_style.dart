@@ -117,6 +117,16 @@ class PdfStyle {
 
   bool shows(PdfPart part) => !hidden.contains(part);
 
+  /// Equal apart from the seal (shown, position, size).
+  bool sameExceptStamp(PdfStyle other) =>
+      other.fontScale == fontScale &&
+      other.logoSize == logoSize &&
+      ({...other.hidden}..remove(PdfPart.stamp)).length ==
+          ({...hidden}..remove(PdfPart.stamp)).length &&
+      ({...hidden}..remove(PdfPart.stamp)).containsAll(
+        {...other.hidden}..remove(PdfPart.stamp),
+      );
+
   PdfStyle toggled(PdfPart part, {required bool show}) =>
       copyWith(hidden: show ? ({...hidden}..remove(part)) : {...hidden, part});
 

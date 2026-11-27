@@ -27,6 +27,15 @@ void main() {
       );
     });
 
+    test('sameExceptStamp ignores only the seal', () {
+      const a = PdfStyle();
+      final moved = a
+          .copyWith(stampX: 0.1, stampSize: PdfStampSize.large)
+          .toggled(PdfPart.stamp, show: false);
+      expect(a.sameExceptStamp(moved), isTrue);
+      expect(a.sameExceptStamp(a.toggled(PdfPart.logo, show: false)), isFalse);
+    });
+
     test('toggling hides and shows a part', () {
       final hidden = const PdfStyle().toggled(PdfPart.logo, show: false);
       expect(hidden.shows(PdfPart.logo), isFalse);

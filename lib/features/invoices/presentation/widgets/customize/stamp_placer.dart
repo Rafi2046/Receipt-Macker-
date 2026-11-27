@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../../../../core/constants/app_opacity.dart';
-import '../../../../../core/constants/app_sizes.dart';
 import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/utils/extensions/l10n_extension.dart';
+import 'stamp_seal_painter.dart';
 
-/// Page 1 of the PDF, whole, with a ring where the stamp sits. Tap or drag
-/// anywhere on the page to move it; [onPlaced] gets the new centre as a
-/// fraction of the page (0–1).
+/// Page 1 of the PDF (made without the seal), whole, with the seal drawn on
+/// top by the app. Tap or drag anywhere on the page and it moves at once;
+/// [onPlaced] gets the new centre as a fraction of the page (0–1).
 class StampPlacer extends StatefulWidget {
   const StampPlacer({
     required this.page,
@@ -18,9 +18,17 @@ class StampPlacer extends StatefulWidget {
     required this.x,
     required this.y,
     required this.sizeMm,
+    required this.label,
+    required this.color,
     required this.onPlaced,
     super.key,
   });
+
+  /// Paid, Unpaid…, in the PDF's language.
+  final String label;
+
+  /// The PDF's accent, which tints the seal.
+  final Color color;
 
   final Uint8List page;
   final (double, double) paperMm;
@@ -34,13 +42,16 @@ class StampPlacer extends StatefulWidget {
 }
 
 class _StampPlacerState extends State<StampPlacer> {
-  /// Where the finger put the stamp, shown until the PDF catches up.
+  /// Where the finger is while dragging; saved when it lifts.
   Offset? _pending;
+  bool _dragging = false;
 
   @override
   void didUpdateWidget(StampPlacer old) {
     super.didUpdateWidget(old);
-    if (old.x != widget.x || old.y != widget.y) _pending = null;
+    if (!_dragging && (old.x != widget.x || old.y != widget.y)) {
+      _pending = null;
+    }
   }
 
   Offset _fraction(Offset local, Size size) => Offset(
@@ -53,6 +64,7 @@ class _StampPlacerState extends State<StampPlacer> {
 
   void _commit() {
     final at = _pending;
+    setState(() => _dragging = false);
     if (at != null) widget.onPlaced(at.dx, at.dy);
   }
 
@@ -75,7 +87,10 @@ class _StampPlacerState extends State<StampPlacer> {
                 child: GestureDetector(
                   onTapDown: (e) => _move(e.localPosition, size),
                   onTapUp: (_) => _commit(),
-                  onPanStart: (e) => _move(e.localPosition, size),
+                  onPanStart: (e) {
+                    _dragging = true;
+                    _move(e.localPosition, size);
+                  },
                   onPanUpdate: (e) => _move(e.localPosition, size),
                   onPanEnd: (_) => _commit(),
                   child: Stack(
@@ -95,14 +110,22 @@ class _StampPlacerState extends State<StampPlacer> {
                         height: d,
                         child: IgnorePointer(
                           child: DecoratedBox(
+                            // A soft halo only while dragging.
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: colors.primary.withValues(
-                                alpha: AppOpacity.tint,
-                              ),
-                              border: Border.all(
-                                color: colors.primary,
-                                width: AppSizes.selectedBorderWidth,
+                              color: _dragging
+                                  ? colors.primary.withValues(
+                                      alpha: AppOpacity.tint,
+                                    )
+                                  : null,
+                            ),
+                            child: CustomPaint(
+                              painter: StampSealPainter(
+                                label: widget.label,
+                                color: widget.color,
+                                textStyle:
+                                    context.textStyles.titleSmall ??
+                                    const TextStyle(),
                               ),
                             ),
                           ),

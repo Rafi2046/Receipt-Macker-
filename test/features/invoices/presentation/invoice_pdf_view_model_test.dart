@@ -221,4 +221,30 @@ void main() {
     expect(state().actionFailure, isA<PdfFailure>());
     expect(state().isBusy, isFalse);
   });
+
+  test('while placing the stamp, moving it makes no new PDF', () async {
+    await open();
+    final vm = container.read(provider.notifier);
+    Future<void> Function() renders(StampPlacement p) =>
+        () => pdfRepo.render(
+          'inv1',
+          template: any(named: 'template'),
+          languageCode: any(named: 'languageCode'),
+          showBranding: any(named: 'showBranding'),
+          stampPlacement: p,
+        );
+    clearInteractions(pdfRepo);
+
+    await vm.setStampEditing(editing: true);
+    verify(renders(StampPlacement.none)).called(1);
+    expect(state().pagesHaveStamp, isFalse);
+
+    await vm.setStyle(state().style.copyWith(stampX: 0.2, stampY: 0.7));
+    verifyNever(renders(StampPlacement.none));
+    expect(prefs.pdfStyle, contains('"stampX":0.2'));
+
+    await vm.setStampEditing(editing: false);
+    verify(renders(StampPlacement.custom)).called(1);
+    expect(state().pagesHaveStamp, isTrue);
+  });
 }

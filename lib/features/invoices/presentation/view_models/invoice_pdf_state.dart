@@ -22,6 +22,13 @@ abstract class InvoicePdfState with _$InvoicePdfState {
 
     /// Text size, logo size and the parts shown (Customize).
     @Default(PdfStyle()) PdfStyle style,
+
+    /// Customize › Paid stamp is open: the PDF is made without the seal and
+    /// the app draws it, so moving it is instant.
+    @Default(false) bool stampEditing,
+
+    /// Whether [pages] were made with the seal on them.
+    @Default(true) bool pagesHaveStamp,
     RenderedPdf? pdf,
 
     /// The pages as PNG images for the preview.

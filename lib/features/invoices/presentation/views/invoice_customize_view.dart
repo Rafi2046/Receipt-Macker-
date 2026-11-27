@@ -6,14 +6,20 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_bar_variant.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/pdf/brand_swatch.dart';
 import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/pdf_template_catalog_entry.dart';
 import '../../../../core/services/purchases/purchase_providers.dart';
+import '../../../../core/utils/color_from_hex.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/widgets/layout/app_scaffold.dart';
 import '../../../../core/widgets/pdf/accent_color_row.dart';
 import '../../../../core/widgets/pdf/choose_pdf_template.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../../business_profile/business_profile.dart';
+import '../../domain/models/invoice_status.dart';
+import '../../invoice_stamp_label.dart';
+import '../view_models/invoice_detail_view_model.dart';
 import '../view_models/invoice_pdf_view_model.dart';
 import '../widgets/customize/customize_logo_tab.dart';
 import '../widgets/customize/customize_options_tab.dart';
@@ -67,6 +73,16 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
     await vm.setBrandAccentColor(entry.accentHex);
   }
 
+  /// Paid, Unpaid… in the PDF's language, for the live seal.
+  String _stampLabel(String languageCode) {
+    final status = ref
+        .watch(invoiceDetailViewModelProvider(widget.invoiceId))
+        .value
+        ?.status;
+    final l10n = lookupAppLocalizations(Locale(languageCode));
+    return invoiceStampLabel(l10n, status ?? InvoiceStatus.sent);
+  }
+
   Future<void> _openProfile() async {
     await context.pushNamed(RouteNames.businessProfile);
     // The logo or signature may have changed.
@@ -78,96 +94,113 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
     final l10n = context.l10n;
     final state = ref.watch(_provider);
     final vm = ref.read(_provider.notifier);
-    return AppScaffold(
-      title: l10n.customizeTitle,
-      variant: AppBarVariant.pushed,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: Text(l10n.customizeDone),
-        ),
-      ],
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: switch ((_tab, state.pages)) {
-              // On the stamp tab, page 1 is shown whole so it can be tapped.
-              (CustomizeTab.stamp, [final first, ...])
-                  when state.style.shows(PdfPart.stamp) =>
-                StampPlacer(
-                  page: first,
-                  paperMm: state.pageSize.paperMm,
-                  x: state.style.stampX,
-                  y: state.style.stampY,
-                  sizeMm: state.style.stampSize.mm,
-                  onPlaced: (x, y) =>
-                      vm.setStyle(state.style.copyWith(stampX: x, stampY: y)),
-                ),
-              _ => InvoicePdfPages(invoiceId: widget.invoiceId),
-            },
-          ),
-          Container(
-            height: _panelHeight,
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppSpacing.xxl),
-              ),
-            ),
-            child: switch (_tab) {
-              CustomizeTab.templates => CustomizeTemplatesTab(
-                template: state.template,
-                accentHex: state.brandAccentColor,
-                isPro: ref.watch(proStatusProvider),
-                onPick: _pick,
-              ),
-              CustomizeTab.color => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: AccentColorRow(
-                    selectedHex: state.brandAccentColor,
-                    template: state.template,
-                    logoHex: ref.watch(logoAccentHexProvider).value,
-                    onSelected: vm.setBrandAccentColor,
-                  ),
-                ),
-              ),
-              CustomizeTab.fontSize => CustomizeTextTab(
-                style: state.style,
-                languageCode: state.languageCode,
-                pageSize: state.pageSize,
-                onStyle: vm.setStyle,
-                onLanguage: vm.setLanguage,
-                onPageSize: vm.setPageSize,
-              ),
-              CustomizeTab.options => CustomizeOptionsTab(
-                style: state.style,
-                onChanged: vm.setStyle,
-              ),
-              CustomizeTab.logo => CustomizeLogoTab(
-                style: state.style,
-                onChanged: vm.setStyle,
-                onEditLogo: _openProfile,
-              ),
-              CustomizeTab.signature => CustomizeSignatureTab(
-                style: state.style,
-                onChanged: vm.setStyle,
-                onEditSignature: _openProfile,
-              ),
-              CustomizeTab.stamp => CustomizeStampTab(
-                style: state.style,
-                onChanged: vm.setStyle,
-              ),
-            },
-          ),
-          CustomizeTabBar(
-            selected: _tab,
-            onSelected: (tab) => setState(() => _tab = tab),
+    return PopScope(
+      // Leaving while placing the stamp puts it back into the PDF.
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) vm.setStampEditing(editing: false);
+      },
+      child: AppScaffold(
+        title: l10n.customizeTitle,
+        variant: AppBarVariant.pushed,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            child: Text(l10n.customizeDone),
           ),
         ],
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: switch ((_tab, state.pages)) {
+                // On the stamp tab, page 1 is shown whole so it can be tapped.
+                (CustomizeTab.stamp, [final first, ...])
+                    when state.style.shows(PdfPart.stamp) &&
+                        !state.pagesHaveStamp =>
+                  StampPlacer(
+                    label: _stampLabel(state.languageCode),
+                    color: colorFromHex(
+                      state.brandAccentColor ?? BrandSwatch.coral.hex,
+                      fallback: context.appColors.primary,
+                    ),
+                    page: first,
+                    paperMm: state.pageSize.paperMm,
+                    x: state.style.stampX,
+                    y: state.style.stampY,
+                    sizeMm: state.style.stampSize.mm,
+                    onPlaced: (x, y) =>
+                        vm.setStyle(state.style.copyWith(stampX: x, stampY: y)),
+                  ),
+                _ => InvoicePdfPages(invoiceId: widget.invoiceId),
+              },
+            ),
+            Container(
+              height: _panelHeight,
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              decoration: BoxDecoration(
+                color: context.appColors.surface,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppSpacing.xxl),
+                ),
+              ),
+              child: switch (_tab) {
+                CustomizeTab.templates => CustomizeTemplatesTab(
+                  template: state.template,
+                  accentHex: state.brandAccentColor,
+                  isPro: ref.watch(proStatusProvider),
+                  onPick: _pick,
+                ),
+                CustomizeTab.color => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: AccentColorRow(
+                      selectedHex: state.brandAccentColor,
+                      template: state.template,
+                      logoHex: ref.watch(logoAccentHexProvider).value,
+                      onSelected: vm.setBrandAccentColor,
+                    ),
+                  ),
+                ),
+                CustomizeTab.fontSize => CustomizeTextTab(
+                  style: state.style,
+                  languageCode: state.languageCode,
+                  pageSize: state.pageSize,
+                  onStyle: vm.setStyle,
+                  onLanguage: vm.setLanguage,
+                  onPageSize: vm.setPageSize,
+                ),
+                CustomizeTab.options => CustomizeOptionsTab(
+                  style: state.style,
+                  onChanged: vm.setStyle,
+                ),
+                CustomizeTab.logo => CustomizeLogoTab(
+                  style: state.style,
+                  onChanged: vm.setStyle,
+                  onEditLogo: _openProfile,
+                ),
+                CustomizeTab.signature => CustomizeSignatureTab(
+                  style: state.style,
+                  onChanged: vm.setStyle,
+                  onEditSignature: _openProfile,
+                ),
+                CustomizeTab.stamp => CustomizeStampTab(
+                  style: state.style,
+                  onChanged: vm.setStyle,
+                ),
+              },
+            ),
+            CustomizeTabBar(
+              selected: _tab,
+              onSelected: (tab) {
+                setState(() => _tab = tab);
+                vm.setStampEditing(editing: tab == CustomizeTab.stamp);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

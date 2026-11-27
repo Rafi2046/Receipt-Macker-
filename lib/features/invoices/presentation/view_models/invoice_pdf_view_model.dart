@@ -73,7 +73,9 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
           languageCode: s.languageCode,
           showBranding: _showBranding,
           accentColor: s.brandAccentColor,
-          stampPlacement: StampPlacement.custom,
+          stampPlacement: s.stampEditing
+              ? StampPlacement.none
+              : StampPlacement.custom,
         );
     if (stale()) return;
     switch (result) {
@@ -83,7 +85,12 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
               .read(pdfRasterServiceProvider)
               .pages(value.bytes);
           if (stale()) return;
-          state = state.copyWith(pdf: value, pages: pages, isRendering: false);
+          state = state.copyWith(
+            pdf: value,
+            pages: pages,
+            isRendering: false,
+            pagesHaveStamp: !s.stampEditing,
+          );
         } on Object catch (e, st) {
           if (stale()) return;
           state = state.copyWith(
@@ -134,10 +141,22 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
   }
 
   /// Saves the new style for every document and redraws the preview.
+  /// While the stamp is being placed, moving or resizing it needs no new
+  /// PDF: the app draws the seal itself.
   Future<void> setStyle(PdfStyle style) async {
-    if (style == state.style) return;
+    final old = state.style;
+    if (style == old) return;
     state = state.copyWith(style: style);
     await ref.read(appPreferencesProvider).setPdfStyle(style.toJson());
+    if (state.stampEditing && style.sameExceptStamp(old)) return;
+    await render();
+  }
+
+  /// Entering Customize › Paid stamp makes the pages without the seal;
+  /// leaving it puts the seal back into the PDF.
+  Future<void> setStampEditing({required bool editing}) async {
+    if (editing == state.stampEditing) return;
+    state = state.copyWith(stampEditing: editing);
     await render();
   }
 
