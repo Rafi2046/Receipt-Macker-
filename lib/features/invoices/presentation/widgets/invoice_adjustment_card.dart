@@ -43,6 +43,7 @@ class InvoiceAdjustmentCard extends StatelessWidget {
         ? l10n.totalTaxIncluded(rateText)
         : l10n.totalTax(rateText);
     return AppCard(
+      outlined: false,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

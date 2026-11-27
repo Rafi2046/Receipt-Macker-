@@ -5,7 +5,8 @@ import '../../constants/app_sizes.dart';
 import '../../constants/app_spacing.dart';
 
 /// A dashed tear line with a notch at each end, like a ticket stub. Put it
-/// in a card with no horizontal padding so the notches bite the edges.
+/// in a borderless card (`AppCard(outlined: false)`) with no horizontal
+/// padding, so the notches read as clean cuts in the card's edges.
 class TicketDivider extends StatelessWidget {
   const TicketDivider({super.key});
 
@@ -52,11 +53,15 @@ class _TicketPainter extends CustomPainter {
     for (var x = radius + _gap; x < end; x += _dash + _gap) {
       canvas.drawLine(Offset(x, y), Offset(x + _dash, y), stroke);
     }
+    // Only the half inside the card is filled, in the page color and with
+    // no outline, so the card edge simply looks cut away there.
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size);
     for (final x in [0.0, size.width]) {
-      canvas
-        ..drawCircle(Offset(x, y), radius, Paint()..color = notch)
-        ..drawCircle(Offset(x, y), radius, stroke);
+      canvas.drawCircle(Offset(x, y), radius, Paint()..color = notch);
     }
+    canvas.restore();
   }
 
   @override

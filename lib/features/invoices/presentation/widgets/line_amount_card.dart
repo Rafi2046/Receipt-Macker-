@@ -30,6 +30,7 @@ class LineAmountCard extends StatelessWidget {
     final message = error;
     final discount = this.discount;
     return AppCard(
+      outlined: false,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

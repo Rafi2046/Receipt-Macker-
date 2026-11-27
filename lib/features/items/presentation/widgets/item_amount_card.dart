@@ -36,6 +36,7 @@ class ItemAmountCard extends StatelessWidget {
     final draft = form.draft;
     String? error(ItemField f) => l10n.validationMessage(form.errorFor(f));
     return AppCard(
+      outlined: false,
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

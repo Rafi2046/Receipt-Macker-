@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../constants/app_radius.dart';
 import '../../constants/app_spacing.dart';
 
-/// Bordered surface. Tappable when [onTap] is set.
+/// Bordered surface (or borderless with [outlined] false). Tappable when
+/// [onTap] is set.
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
@@ -11,6 +12,7 @@ class AppCard extends StatelessWidget {
     this.padding,
     this.color,
     this.borderColor,
+    this.outlined = true,
     super.key,
   });
 
@@ -20,16 +22,24 @@ class AppCard extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
 
+  /// False drops the outline, for cards with ticket notches: an outline
+  /// would run around the cut and spoil it. [borderColor] still wins.
+  final bool outlined;
+
   @override
   Widget build(BuildContext context) {
     return Card(
       color: color,
-      shape: borderColor != null
-          ? RoundedRectangleBorder(
-              borderRadius: AppRadius.card,
-              side: BorderSide(color: borderColor!),
-            )
-          : null,
+      shape: switch ((borderColor, outlined)) {
+        (final Color c, _) => RoundedRectangleBorder(
+          borderRadius: AppRadius.card,
+          side: BorderSide(color: c),
+        ),
+        (null, false) => const RoundedRectangleBorder(
+          borderRadius: AppRadius.card,
+        ),
+        _ => null,
+      },
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

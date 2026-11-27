@@ -39,6 +39,7 @@ class InvoiceItemsCard extends StatelessWidget {
     final digits = AppFormatters(Localizations.localeOf(context).languageCode);
     final error = l10n.validationMessage(form.errorFor(InvoiceField.lines));
     return AppCard(
+      outlined: false,
       padding: EdgeInsets.zero,
       borderColor: error == null ? null : colors.danger,
       child: Column(
