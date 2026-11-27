@@ -19,6 +19,7 @@ import 'package:receipt_maker/features/invoices/domain/repositories/invoice_pdf_
 import 'package:receipt_maker/features/invoices/presentation/view_models/invoice_pdf_state.dart';
 import 'package:receipt_maker/features/invoices/presentation/view_models/invoice_pdf_view_model.dart';
 import 'package:receipt_maker/features/invoices/providers.dart';
+import 'package:receipt_maker/features/payments/providers.dart';
 
 import '../../../helpers/fake_app_preferences.dart';
 import '../../../helpers/mock_repositories.dart';
@@ -44,6 +45,7 @@ void main() {
   late _MockShare share;
   late _MockSave save;
   late MockInvoiceRepository invoices;
+  late MockPaymentRepository payments;
   late FakeAppPreferences prefs;
   late ProviderContainer container;
   final provider = invoicePdfViewModelProvider('inv1');
@@ -61,6 +63,7 @@ void main() {
       overrides: [
         invoicePdfRepositoryProvider.overrideWithValue(pdfRepo),
         invoiceRepositoryProvider.overrideWithValue(invoices),
+        paymentRepositoryProvider.overrideWithValue(payments),
         pdfRasterServiceProvider.overrideWithValue(raster),
         shareServiceProvider.overrideWithValue(share),
         fileSaveServiceProvider.overrideWithValue(save),
@@ -77,6 +80,7 @@ void main() {
     share = _MockShare();
     save = _MockSave();
     invoices = MockInvoiceRepository();
+    payments = MockPaymentRepository();
     prefs = FakeAppPreferences(
       languageCode: 'bn',
       pdfTemplate: 'modern',
@@ -246,5 +250,29 @@ void main() {
     await vm.setStampEditing(editing: false);
     verify(renders(StampPlacement.custom)).called(1);
     expect(state().pagesHaveStamp, isTrue);
+  });
+
+  test('mark as unpaid removes every payment and redraws', () async {
+    when(
+      () => payments.watchForInvoice('inv1'),
+    ).thenAnswer((_) => Stream.value([testPayment(), testPayment(id: 'pay2')]));
+    when(() => payments.delete(any())).thenAnswer((_) async => const Ok(null));
+    await open();
+    clearInteractions(pdfRepo);
+
+    final result = await container.read(provider.notifier).markUnpaid();
+
+    expect(result.isOk, isTrue);
+    verify(() => payments.delete('pay1')).called(1);
+    verify(() => payments.delete('pay2')).called(1);
+    verify(
+      () => pdfRepo.render(
+        'inv1',
+        template: any(named: 'template'),
+        languageCode: any(named: 'languageCode'),
+        showBranding: any(named: 'showBranding'),
+        stampPlacement: any(named: 'stampPlacement'),
+      ),
+    ).called(1);
   });
 }

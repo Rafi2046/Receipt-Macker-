@@ -26,6 +26,7 @@ class InvoicePreviewPanel extends StatelessWidget {
     required this.onEdit,
     required this.onCustomize,
     required this.onMarkPaid,
+    required this.onMarkUnpaid,
     required this.onStage,
     super.key,
   });
@@ -40,6 +41,7 @@ class InvoicePreviewPanel extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onCustomize;
   final VoidCallback onMarkPaid;
+  final VoidCallback onMarkUnpaid;
   final ValueChanged<InvoiceStage> onStage;
 
   @override
@@ -86,6 +88,7 @@ class InvoicePreviewPanel extends StatelessWidget {
                     _StatusMenu(
                       detail: d,
                       onMarkPaid: onMarkPaid,
+                      onMarkUnpaid: onMarkUnpaid,
                       onStage: onStage,
                     ),
                   ],
@@ -146,11 +149,13 @@ class _StatusMenu extends StatelessWidget {
   const _StatusMenu({
     required this.detail,
     required this.onMarkPaid,
+    required this.onMarkUnpaid,
     required this.onStage,
   });
 
   final InvoiceDetailState detail;
   final VoidCallback onMarkPaid;
+  final VoidCallback onMarkUnpaid;
   final ValueChanged<InvoiceStage> onStage;
 
   @override
@@ -164,6 +169,11 @@ class _StatusMenu extends StatelessWidget {
       itemBuilder: (_) => [
         if (status != InvoiceStatus.paid && detail.totals.balance > 0)
           PopupMenuItem(value: onMarkPaid, child: Text(l10n.previewMarkPaid)),
+        if (detail.invoice.paidMinor > 0)
+          PopupMenuItem(
+            value: onMarkUnpaid,
+            child: Text(l10n.previewMarkUnpaid),
+          ),
         if (draft)
           PopupMenuItem(
             value: () => onStage(InvoiceStage.sent),

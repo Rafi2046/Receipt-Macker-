@@ -132,6 +132,20 @@ void main() {
     expect(find.text('Mark as sent'), findsOneWidget);
   });
 
+  testWidgets('a paid invoice can be marked unpaid', (tester) async {
+    when(() => invoices.watch('inv1')).thenAnswer(
+      (_) => Stream.value(testInvoice().copyWith(paidMinor: 500000)),
+    );
+    stubRender(() async => Ok(pdf));
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Paid'), findsOneWidget);
+    await tester.tap(find.byTooltip('Change status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark as unpaid'), findsOneWidget);
+    expect(find.text('Mark as paid'), findsNothing);
+  });
+
   testWidgets('Customize opens the tools over a live preview', (tester) async {
     stubRender(() async => Ok(pdf));
     await pump(tester);

@@ -153,7 +153,11 @@ class InvoicePdfRepositoryImpl implements InvoicePdfRepository {
     String languageCode, {
     required StampPlacement stampPlacement,
   }) async {
-    final totals = InvoiceCalculator.calculate(invoice);
+    // Payments count, so a paid invoice prints Paid and its balance.
+    final totals = InvoiceCalculator.calculate(
+      invoice,
+      paidMinor: invoice.paidMinor,
+    );
     final status = InvoiceStatusResolver.resolve(
       stage: invoice.stage,
       totalMinor: totals.total,

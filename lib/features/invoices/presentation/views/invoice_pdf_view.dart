@@ -7,7 +7,9 @@ import '../../../../core/constants/app_bar_variant.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/extensions/failure_message_extension.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/confirm_dialog.dart';
 import '../../../../core/widgets/layout/app_scaffold.dart';
 import '../../../business_profile/business_profile.dart';
 import '../../domain/models/invoice_stage.dart';
@@ -77,6 +79,38 @@ class InvoicePdfView extends ConsumerWidget {
     if (context.mounted) _report(context, result, ok);
   }
 
+  /// Removes the recorded payments after asking, so a paid invoice can be
+  /// set back to unpaid.
+  Future<void> _markUnpaid(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final vm = ref.read(_provider.notifier);
+    final payments = await vm.payments();
+    if (payments.isEmpty || !context.mounted) return;
+    final currency =
+        ref
+            .read(invoiceDetailViewModelProvider(invoiceId))
+            .value
+            ?.invoice
+            .currencyCode ??
+        '';
+    final format = AppFormatters(Localizations.localeOf(context).languageCode);
+    final total = payments.fold(0, (sum, p) => sum + p.amountMinor);
+    final ok = await ConfirmDialog.show(
+      context,
+      title: l10n.markUnpaidTitle,
+      message: l10n.markUnpaidMessage(
+        format.localizeDigits('${payments.length}'),
+        format.currency(total, currency),
+      ),
+      confirmLabel: l10n.markUnpaidConfirm,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    final done = l10n.previewMarkedUnpaid;
+    final result = await vm.markUnpaid();
+    if (context.mounted) _report(context, result, done);
+  }
+
   Future<void> _setStage(
     BuildContext context,
     WidgetRef ref,
@@ -133,6 +167,7 @@ class InvoicePdfView extends ConsumerWidget {
         onEdit: () => _edit(context, ref),
         onCustomize: () => InvoiceCustomizeView.open(context, invoiceId),
         onMarkPaid: () => _markPaid(context, ref),
+        onMarkUnpaid: () => _markUnpaid(context, ref),
         onStage: (stage) => _setStage(context, ref, stage),
       ),
     );

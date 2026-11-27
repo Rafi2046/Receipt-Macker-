@@ -190,6 +190,22 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
     return const Ok(null);
   }
 
+  /// The payments recorded on this invoice (for "Mark as unpaid").
+  Future<List<Payment>> payments() =>
+      ref.read(paymentRepositoryProvider).watchForInvoice(invoiceId).first;
+
+  /// Undoes "paid": removes every recorded payment, then redraws (the PDF
+  /// shows Unpaid again).
+  Future<Result<void>> markUnpaid() async {
+    final repo = ref.read(paymentRepositoryProvider);
+    for (final payment in await payments()) {
+      final removed = await repo.delete(payment.id);
+      if (removed case Err(:final failure)) return Err(failure);
+    }
+    if (ref.mounted) await render();
+    return const Ok(null);
+  }
+
   /// Opens the share sheet. Returns true when the invoice is still a draft
   /// after sharing, so the view can offer "Mark as sent".
   Future<bool> share({required String subject}) => _act((pdf) async {

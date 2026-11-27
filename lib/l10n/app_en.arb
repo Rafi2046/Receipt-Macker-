@@ -1157,5 +1157,11 @@
   "stampHint": "Tap or drag on the page to place the stamp",
   "stampSizeLabel": "Stamp size",
   "stampReset": "Reset position",
-  "stampLabelInfo": "Shows Paid or Unpaid by the invoice's status"
+  "stampLabelInfo": "Shows Paid or Unpaid by the invoice's status",
+  "previewMarkUnpaid": "Mark as unpaid",
+  "previewMarkedUnpaid": "Marked as unpaid",
+  "markUnpaidTitle": "Mark as unpaid?",
+  "markUnpaidMessage": "This removes the {count} recorded payment(s) of {amount} from this invoice.",
+  "@markUnpaidMessage": {"placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "markUnpaidConfirm": "Remove payments"
 }
