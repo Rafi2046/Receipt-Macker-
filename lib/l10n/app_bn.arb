@@ -981,5 +981,11 @@
   "partItemDescription": "পণ্যের বিবরণ",
   "partItemUnit": "একক",
   "signatureShow": "PDF-এ স্বাক্ষর দেখান",
-  "signatureEdit": "স্বাক্ষর যোগ বা বদল করুন"
+  "signatureEdit": "স্বাক্ষর যোগ বা বদল করুন",
+  "stampPlacementCustom": "নিজের মতো",
+  "stampShow": "PDF-এ স্ট্যাম্প দেখান",
+  "stampHint": "স্ট্যাম্প বসাতে পাতায় ট্যাপ করুন বা টেনে নিন",
+  "stampSizeLabel": "স্ট্যাম্পের আকার",
+  "stampReset": "আগের জায়গায় নিন",
+  "stampLabelInfo": "ইনভয়েসের স্ট্যাটাস অনুযায়ী পরিশোধিত বা অপরিশোধিত দেখায়"
 }

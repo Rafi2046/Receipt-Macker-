@@ -55,6 +55,14 @@ abstract class PdfDocument with _$PdfDocument {
     /// When set with [stamp] and [StampPlacement.showsSeal], draws the
     /// circular seal on page 1. [StampPlacement.none] hides every seal.
     StampPlacement? stampPlacement,
+
+    /// With [StampPlacement.custom]: the seal's centre as a fraction of the
+    /// paper's width and height (0–1), on page 1.
+    @Default(0.5) double stampX,
+    @Default(0.3) double stampY,
+
+    /// Diameter of the circular seal.
+    @Default(42) double stampSizeMm,
   }) = _PdfDocument;
 
   /// Small title badge; null when invoice stamp placement is set (incl. none).

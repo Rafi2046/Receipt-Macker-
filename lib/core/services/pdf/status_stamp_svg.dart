@@ -8,15 +8,35 @@ abstract final class StatusStampSvg {
 
   /// Full overlay markup + placement class when [label] is non-empty
   /// and [placement] shows a seal.
+  ///
+  /// With [StampPlacement.custom], [x] and [y] put the seal's centre at that
+  /// fraction of the [paperMm] sheet. Templates set `--qb-page-left` and
+  /// `--qb-page-top` to their first-page margins, which the body starts after.
   static String overlay({
     required String label,
     required StampPlacement placement,
+    double x = 0.5,
+    double y = 0.3,
+    double sizeMm = 42,
+    (double, double) paperMm = (210, 297),
   }) {
     final text = label.trim();
     if (text.isEmpty || !placement.showsSeal) return '';
+    final r = _mm(sizeMm / 2);
+    final (w, h) = paperMm;
+    final at = switch (placement) {
+      StampPlacement.custom =>
+        'left: calc(${_mm(x.clamp(0, 1) * w)} - var(--qb-page-left) - $r); '
+            'top: calc(${_mm(y.clamp(0, 1) * h)} - var(--qb-page-top) - $r); ',
+      StampPlacement.center => 'margin-left: -$r; margin-top: -$r; ',
+      _ => '',
+    };
     return '<div class="qb-status-stamp qb-stamp-${placement.id}" '
+        'style="${at}width: ${_mm(sizeMm)}; height: ${_mm(sizeMm)};" '
         'aria-hidden="true">${svg(text)}</div>';
   }
+
+  static String _mm(double v) => '${v.toStringAsFixed(2)}mm';
 
   /// Circular seal tinted with `currentColor` (set to brand accent in CSS).
   static String svg(String label) {
@@ -60,7 +80,7 @@ abstract final class StatusStampSvg {
 .qb-status-stamp { position: absolute; z-index: 50; pointer-events: none;
   width: 42mm; height: 42mm; color: var(--brand-accent); opacity: 0.82;
   transform: rotate(-18deg); }
-.qb-stamp-center { top: 42%; left: 50%; margin-left: -21mm; margin-top: -21mm; }
+.qb-stamp-center { top: 42%; left: 50%; }
 .qb-stamp-topRight { top: 18mm; right: 8mm; left: auto; }
 .qb-stamp-bottomRight { bottom: 28mm; top: auto; right: 8mm; left: auto; }
 body { position: relative; }

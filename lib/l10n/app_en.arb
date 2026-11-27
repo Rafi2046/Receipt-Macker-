@@ -1151,5 +1151,11 @@
   "partItemDescription": "Item description",
   "partItemUnit": "Unit",
   "signatureShow": "Show signature on the PDF",
-  "signatureEdit": "Add or change signature"
+  "signatureEdit": "Add or change signature",
+  "stampPlacementCustom": "Custom",
+  "stampShow": "Show stamp on the PDF",
+  "stampHint": "Tap or drag on the page to place the stamp",
+  "stampSizeLabel": "Stamp size",
+  "stampReset": "Reset position",
+  "stampLabelInfo": "Shows Paid or Unpaid by the invoice's status"
 }

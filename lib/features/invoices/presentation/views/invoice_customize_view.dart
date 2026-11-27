@@ -6,22 +6,24 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_bar_variant.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/pdf_template_catalog_entry.dart';
 import '../../../../core/services/purchases/purchase_providers.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/widgets/layout/app_scaffold.dart';
 import '../../../../core/widgets/pdf/accent_color_row.dart';
 import '../../../../core/widgets/pdf/choose_pdf_template.dart';
-import '../../../../core/widgets/pdf/stamp_placement_row.dart';
 import '../../../business_profile/business_profile.dart';
 import '../view_models/invoice_pdf_view_model.dart';
 import '../widgets/customize/customize_logo_tab.dart';
 import '../widgets/customize/customize_options_tab.dart';
 import '../widgets/customize/customize_signature_tab.dart';
+import '../widgets/customize/customize_stamp_tab.dart';
 import '../widgets/customize/customize_tab.dart';
 import '../widgets/customize/customize_tab_bar.dart';
 import '../widgets/customize/customize_templates_tab.dart';
 import '../widgets/customize/customize_text_tab.dart';
+import '../widgets/customize/stamp_placer.dart';
 import '../widgets/invoice_pdf_pages.dart';
 
 /// Change how the invoice looks, with a live preview: template, color,
@@ -88,7 +90,23 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: InvoicePdfPages(invoiceId: widget.invoiceId)),
+          Expanded(
+            child: switch ((_tab, state.pages)) {
+              // On the stamp tab, page 1 is shown whole so it can be tapped.
+              (CustomizeTab.stamp, [final first, ...])
+                  when state.style.shows(PdfPart.stamp) =>
+                StampPlacer(
+                  page: first,
+                  paperMm: state.pageSize.paperMm,
+                  x: state.style.stampX,
+                  y: state.style.stampY,
+                  sizeMm: state.style.stampSize.mm,
+                  onPlaced: (x, y) =>
+                      vm.setStyle(state.style.copyWith(stampX: x, stampY: y)),
+                ),
+              _ => InvoicePdfPages(invoiceId: widget.invoiceId),
+            },
+          ),
           Container(
             height: _panelHeight,
             padding: const EdgeInsets.only(top: AppSpacing.md),
@@ -139,17 +157,9 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                 onChanged: vm.setStyle,
                 onEditSignature: _openProfile,
               ),
-              CustomizeTab.stamp => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePadding,
-                ),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: StampPlacementRow(
-                    placement: state.stampPlacement,
-                    onSelected: vm.setStampPlacement,
-                  ),
-                ),
+              CustomizeTab.stamp => CustomizeStampTab(
+                style: state.style,
+                onChanged: vm.setStyle,
               ),
             },
           ),

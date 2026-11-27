@@ -101,7 +101,8 @@ ${PdfBlocks.rest(doc)}
     ${bleed ? '0' : '-$side'} -$top / ${_mm(w)} ${_mm(h)} no-repeat;
   @bottom-center { color: $counter; } }
 @page :first { background-image: ${art(first: true)}; }
-:root { --cv-hi: ${tones.highlight}; }
+:root { --cv-hi: ${tones.highlight};
+  --qb-page-left: ${bleed ? '0mm' : side}; --qb-page-top: $top; }
 ${design.headHeightMm > 0 ? '.cv-head { min-height: ${_mm(design.headHeightMm)}; }' : ''}
 ${bleed ? _bleedCss(design, tones) : ''}
 ''';
@@ -126,6 +127,7 @@ ${bleed ? _bleedCss(design, tones) : ''}
     ];
     return '''
 @page :first { margin-top: 0; background-position: 0 0; }
+:root { --qb-page-top: 0mm; }
 body { padding: 0 $side; }
 .cv-bhead { margin: 0 -$side 7mm; padding: $top $side ${_mm(edge + 7)};
   background: ${layers.join(', ')}; }

@@ -73,7 +73,7 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
           languageCode: s.languageCode,
           showBranding: _showBranding,
           accentColor: s.brandAccentColor,
-          stampPlacement: s.stampPlacement,
+          stampPlacement: StampPlacement.custom,
         );
     if (stale()) return;
     switch (result) {
@@ -130,12 +130,6 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
   Future<void> setLanguage(String languageCode) async {
     if (languageCode == state.languageCode) return;
     state = state.copyWith(languageCode: languageCode);
-    await render();
-  }
-
-  Future<void> setStampPlacement(StampPlacement placement) async {
-    if (placement == state.stampPlacement) return;
-    state = state.copyWith(stampPlacement: placement);
     await render();
   }
 
@@ -218,7 +212,7 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
           languageCode: s.languageCode,
           showBranding: _showBranding,
           accentColor: s.brandAccentColor,
-          stampPlacement: s.stampPlacement,
+          stampPlacement: StampPlacement.custom,
         );
     if (result case Err(:final failure) when ref.mounted) {
       state = state.copyWith(actionFailure: failure);

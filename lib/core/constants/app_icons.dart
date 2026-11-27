@@ -117,4 +117,5 @@ abstract final class AppIcons {
   static const IconData fontSize = LucideIcons.aLargeSmall;
   static const IconData options = LucideIcons.toggleRight;
   static const IconData logo = LucideIcons.image;
+  static const IconData reset = LucideIcons.rotateCcw;
 }

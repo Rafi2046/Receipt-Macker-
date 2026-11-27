@@ -9,6 +9,7 @@ import 'package:receipt_maker/core/errors/result.dart';
 import 'package:receipt_maker/core/services/pdf/models/rendered_pdf.dart';
 import 'package:receipt_maker/core/services/pdf/pdf_raster_service.dart';
 import 'package:receipt_maker/core/services/pdf/pdf_template.dart';
+import 'package:receipt_maker/core/services/pdf/stamp_placement.dart';
 import 'package:receipt_maker/core/services/service_providers.dart';
 import 'package:receipt_maker/features/business_profile/providers.dart';
 import 'package:receipt_maker/features/invoices/domain/repositories/invoice_pdf_repository.dart';
@@ -27,6 +28,7 @@ class _MockRaster extends Mock implements PdfRasterService {}
 void main() {
   setUpAll(() {
     registerFallbackValue(PdfTemplate.classic);
+    registerFallbackValue(StampPlacement.center);
     registerFallbackValue(Uint8List(0));
   });
 
@@ -46,6 +48,7 @@ void main() {
       template: any(named: 'template'),
       languageCode: any(named: 'languageCode'),
       showBranding: any(named: 'showBranding'),
+      stampPlacement: any(named: 'stampPlacement'),
     ),
   ).thenAnswer((_) => answer());
 

@@ -60,6 +60,7 @@ abstract final class PdfBlocks {
   static const String bleedCss = '''
 @page { margin: 14mm 0 16mm 0; }
 @page :first { margin-top: 0; }
+:root { --qb-page-left: 0mm; --qb-page-top: 0mm; }
 body { padding: 14mm 14mm 0 14mm; }
 ''';
 

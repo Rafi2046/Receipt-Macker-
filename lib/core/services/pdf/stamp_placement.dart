@@ -4,12 +4,16 @@ enum StampPlacement {
   none,
   center,
   topRight,
-  bottomRight;
+  bottomRight,
+
+  /// Wherever the user put it in Customize (see `PdfDocument.stampX`).
+  custom;
 
   static StampPlacement fromId(String? id) => switch (id) {
     'none' => StampPlacement.none,
     'topRight' => StampPlacement.topRight,
     'bottomRight' => StampPlacement.bottomRight,
+    'custom' => StampPlacement.custom,
     _ => StampPlacement.center,
   };
 

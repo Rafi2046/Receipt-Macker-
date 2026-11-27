@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:receipt_maker/core/services/pdf/models/pdf_style.dart';
 import 'package:receipt_maker/core/services/pdf/pdf_style_css.dart';
+import 'package:receipt_maker/core/services/pdf/stamp_placement.dart';
+import 'package:receipt_maker/core/services/pdf/status_stamp_svg.dart';
 
 void main() {
   group('PdfStyle', () {
@@ -9,6 +11,9 @@ void main() {
         fontScale: PdfFontScale.large,
         logoSize: PdfLogoSize.extraLarge,
         hidden: {PdfPart.dueDate, PdfPart.billTo},
+        stampX: 0.2,
+        stampY: 0.8,
+        stampSize: PdfStampSize.large,
       );
       expect(PdfStyle.fromJson(style.toJson()), style);
     });
@@ -54,5 +59,24 @@ void main() {
       );
       expect(out, contains('.logo { max-height: 12mm !important;'));
     });
+  });
+
+  test('a custom stamp sits where the user put it, minus the page margin', () {
+    final html = StatusStampSvg.overlay(
+      label: 'Paid',
+      placement: StampPlacement.custom,
+      x: 0.25,
+      y: 0.5,
+      sizeMm: 40,
+    );
+    expect(
+      html,
+      contains('left: calc(52.50mm - var(--qb-page-left) - 20.00mm)'),
+    );
+    expect(
+      html,
+      contains('top: calc(148.50mm - var(--qb-page-top) - 20.00mm)'),
+    );
+    expect(html, contains('width: 40.00mm'));
   });
 }

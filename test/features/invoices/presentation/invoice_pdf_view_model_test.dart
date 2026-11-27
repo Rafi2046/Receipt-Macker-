@@ -10,6 +10,7 @@ import 'package:receipt_maker/core/services/file_save_service.dart';
 import 'package:receipt_maker/core/services/pdf/models/rendered_pdf.dart';
 import 'package:receipt_maker/core/services/pdf/pdf_raster_service.dart';
 import 'package:receipt_maker/core/services/pdf/pdf_template.dart';
+import 'package:receipt_maker/core/services/pdf/stamp_placement.dart';
 import 'package:receipt_maker/core/services/service_providers.dart';
 import 'package:receipt_maker/core/services/share_service.dart';
 import 'package:receipt_maker/features/invoices/domain/models/invoice.dart';
@@ -34,6 +35,7 @@ void main() {
   setUpAll(() {
     registerRepositoryFallbacks();
     registerFallbackValue(PdfTemplate.classic);
+    registerFallbackValue(StampPlacement.center);
     registerFallbackValue(Uint8List(0));
   });
 
@@ -86,6 +88,7 @@ void main() {
         template: any(named: 'template'),
         languageCode: any(named: 'languageCode'),
         showBranding: any(named: 'showBranding'),
+        stampPlacement: any(named: 'stampPlacement'),
       ),
     ).thenAnswer((_) async => Ok(pdf));
     when(() => raster.pages(any()))
@@ -106,6 +109,7 @@ void main() {
         'inv1',
         template: PdfTemplate.modern,
         languageCode: 'bn',
+        stampPlacement: StampPlacement.custom,
       ),
     ).called(1);
   });
@@ -131,6 +135,7 @@ void main() {
         'inv1',
         template: PdfTemplate.minimal,
         languageCode: 'bn',
+        stampPlacement: StampPlacement.custom,
       ),
     ).called(1);
   });
@@ -142,6 +147,7 @@ void main() {
         template: any(named: 'template'),
         languageCode: any(named: 'languageCode'),
         showBranding: any(named: 'showBranding'),
+        stampPlacement: any(named: 'stampPlacement'),
       ),
     ).thenAnswer((_) async => const Err(PdfFailure()));
     await open();

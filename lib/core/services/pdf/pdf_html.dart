@@ -45,7 +45,14 @@ abstract final class PdfHtml {
             stampLabel.trim().isNotEmpty &&
             placement != null &&
             placement.showsSeal
-        ? StatusStampSvg.overlay(label: stampLabel, placement: placement)
+        ? StatusStampSvg.overlay(
+            label: stampLabel,
+            placement: placement,
+            x: doc.stampX,
+            y: doc.stampY,
+            sizeMm: doc.stampSizeMm,
+            paperMm: size.paperMm,
+          )
         : '';
     return '<!doctype html><html lang="${esc(doc.languageCode)}"><head>'
         '<meta charset="utf-8"><style>$root$fontsCss${_baseCss(doc, size)}'
@@ -65,6 +72,8 @@ abstract final class PdfHtml {
 @page { size: ${size.cssName}; margin: 14mm 14mm 16mm 14mm;
   @bottom-center { content: ${_pageCounter(doc)}; font-family: $fontStack;
     font-size: 8pt; color: ${PdfPalette.muted}; } }
+/* First-page margins; templates that change @page override these. */
+:root { --qb-page-left: 14mm; --qb-page-top: 14mm; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: ${PdfPalette.paper}; }
 body { font-family: $fontStack; font-size: 10pt; line-height: 1.45;

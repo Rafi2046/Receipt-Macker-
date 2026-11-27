@@ -135,7 +135,12 @@ class InvoicePdfMapper {
           .pdfPageOf(_page, _pages)
           .split(RegExp('[$_page$_pages]')),
       stamp: status == null ? null : stampLabel(l10n, status),
-      stampPlacement: status == null ? null : stampPlacement,
+      stampPlacement: status == null
+          ? null
+          : (on(PdfPart.stamp) ? stampPlacement : StampPlacement.none),
+      stampX: style.stampX,
+      stampY: style.stampY,
+      stampSizeMm: style.stampSize.mm,
     );
   }
 

@@ -24,6 +24,18 @@ enum PdfLogoSize {
   final int maxWidthMm;
 }
 
+/// How big the paid / unpaid seal prints.
+enum PdfStampSize {
+  small(32),
+  medium(42),
+  large(54);
+
+  const PdfStampSize(this.mm);
+
+  /// Diameter in millimetres.
+  final double mm;
+}
+
 /// A piece of the PDF the user can show or hide in Customize › Options.
 enum PdfPart {
   issueDate,
@@ -42,6 +54,7 @@ enum PdfPart {
   terms,
   paymentInstructions,
   signature,
+  stamp,
 }
 
 /// How the PDF looks beyond its template and color: text size, logo size,
@@ -51,7 +64,13 @@ class PdfStyle {
     this.fontScale = PdfFontScale.normal,
     this.logoSize = PdfLogoSize.medium,
     this.hidden = const {},
+    this.stampX = defaultStampX,
+    this.stampY = defaultStampY,
+    this.stampSize = PdfStampSize.medium,
   });
+
+  static const double defaultStampX = 0.5;
+  static const double defaultStampY = 0.3;
 
   /// Reads what [toJson] wrote; anything unknown falls back to defaults.
   factory PdfStyle.fromJson(String? raw) {
@@ -67,6 +86,13 @@ class PdfStyle {
           PdfFontScale.normal,
         ),
         logoSize: pick(PdfLogoSize.values, map['logoSize'], PdfLogoSize.medium),
+        stampX: _fraction(map['stampX'], defaultStampX),
+        stampY: _fraction(map['stampY'], defaultStampY),
+        stampSize: pick(
+          PdfStampSize.values,
+          map['stampSize'],
+          PdfStampSize.medium,
+        ),
         hidden: {
           for (final name in (map['hidden'] as List?) ?? const [])
             ...PdfPart.values.where((p) => p.name == name),
@@ -77,9 +103,17 @@ class PdfStyle {
     }
   }
 
+  static double _fraction(Object? v, double fallback) =>
+      v is num ? v.toDouble().clamp(0, 1) : fallback;
+
   final PdfFontScale fontScale;
   final PdfLogoSize logoSize;
   final Set<PdfPart> hidden;
+
+  /// The seal's centre as a fraction of the paper (0–1), on page 1.
+  final double stampX;
+  final double stampY;
+  final PdfStampSize stampSize;
 
   bool shows(PdfPart part) => !hidden.contains(part);
 
@@ -90,16 +124,25 @@ class PdfStyle {
     PdfFontScale? fontScale,
     PdfLogoSize? logoSize,
     Set<PdfPart>? hidden,
+    double? stampX,
+    double? stampY,
+    PdfStampSize? stampSize,
   }) => PdfStyle(
     fontScale: fontScale ?? this.fontScale,
     logoSize: logoSize ?? this.logoSize,
     hidden: hidden ?? this.hidden,
+    stampX: stampX ?? this.stampX,
+    stampY: stampY ?? this.stampY,
+    stampSize: stampSize ?? this.stampSize,
   );
 
   String toJson() => jsonEncode({
     'fontScale': fontScale.name,
     'logoSize': logoSize.name,
     'hidden': [for (final p in hidden) p.name],
+    'stampX': stampX,
+    'stampY': stampY,
+    'stampSize': stampSize.name,
   });
 
   @override
@@ -107,10 +150,19 @@ class PdfStyle {
       other is PdfStyle &&
       other.fontScale == fontScale &&
       other.logoSize == logoSize &&
+      other.stampX == stampX &&
+      other.stampY == stampY &&
+      other.stampSize == stampSize &&
       other.hidden.length == hidden.length &&
       other.hidden.containsAll(hidden);
 
   @override
-  int get hashCode =>
-      Object.hash(fontScale, logoSize, Object.hashAllUnordered(hidden));
+  int get hashCode => Object.hash(
+    fontScale,
+    logoSize,
+    stampX,
+    stampY,
+    stampSize,
+    Object.hashAllUnordered(hidden),
+  );
 }

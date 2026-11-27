@@ -27,6 +27,7 @@ class StampPlacementRow extends StatelessWidget {
         StampPlacement.center => l10n.stampPlacementCenter,
         StampPlacement.topRight => l10n.stampPlacementTopRight,
         StampPlacement.bottomRight => l10n.stampPlacementBottomRight,
+        StampPlacement.custom => l10n.stampPlacementCustom,
       };
 
   @override
