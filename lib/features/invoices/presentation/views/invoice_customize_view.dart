@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_bar_variant.dart';
+import '../../../../core/constants/app_durations.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/pdf/brand_swatch.dart';
 import '../../../../core/services/pdf/models/pdf_style.dart';
@@ -134,28 +135,33 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                 _ => InvoicePdfPages(invoiceId: widget.invoiceId),
               },
             ),
-            Container(
-              height: _panelHeight,
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              decoration: BoxDecoration(
-                color: context.appColors.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.xxl),
-                ),
-              ),
-              child: switch (_tab) {
-                CustomizeTab.templates => CustomizeTemplatesTab(
-                  template: state.template,
-                  accentHex: state.brandAccentColor,
-                  isPro: ref.watch(proStatusProvider),
-                  onPick: _pick,
-                ),
-                CustomizeTab.color => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+            AnimatedSize(
+              duration: AppDurations.fast,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child: Container(
+                // Lists get a fixed height to scroll in; short tools (color,
+                // logo, signature) take only the room they need, so the
+                // preview grows.
+                height: _tab.scrolls ? _panelHeight : null,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: context.appColors.surface,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(AppSpacing.xxl),
                   ),
-                  child: Align(
-                    alignment: Alignment.topCenter,
+                ),
+                child: switch (_tab) {
+                  CustomizeTab.templates => CustomizeTemplatesTab(
+                    template: state.template,
+                    accentHex: state.brandAccentColor,
+                    isPro: ref.watch(proStatusProvider),
+                    onPick: _pick,
+                  ),
+                  CustomizeTab.color => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
                     child: AccentColorRow(
                       selectedHex: state.brandAccentColor,
                       template: state.template,
@@ -163,34 +169,34 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                       onSelected: vm.setBrandAccentColor,
                     ),
                   ),
-                ),
-                CustomizeTab.fontSize => CustomizeTextTab(
-                  style: state.style,
-                  languageCode: state.languageCode,
-                  pageSize: state.pageSize,
-                  onStyle: vm.setStyle,
-                  onLanguage: vm.setLanguage,
-                  onPageSize: vm.setPageSize,
-                ),
-                CustomizeTab.options => CustomizeOptionsTab(
-                  style: state.style,
-                  onChanged: vm.setStyle,
-                ),
-                CustomizeTab.logo => CustomizeLogoTab(
-                  style: state.style,
-                  onChanged: vm.setStyle,
-                  onEditLogo: _openProfile,
-                ),
-                CustomizeTab.signature => CustomizeSignatureTab(
-                  style: state.style,
-                  onChanged: vm.setStyle,
-                  onEditSignature: _openProfile,
-                ),
-                CustomizeTab.stamp => CustomizeStampTab(
-                  style: state.style,
-                  onChanged: vm.setStyle,
-                ),
-              },
+                  CustomizeTab.fontSize => CustomizeTextTab(
+                    style: state.style,
+                    languageCode: state.languageCode,
+                    pageSize: state.pageSize,
+                    onStyle: vm.setStyle,
+                    onLanguage: vm.setLanguage,
+                    onPageSize: vm.setPageSize,
+                  ),
+                  CustomizeTab.options => CustomizeOptionsTab(
+                    style: state.style,
+                    onChanged: vm.setStyle,
+                  ),
+                  CustomizeTab.logo => CustomizeLogoTab(
+                    style: state.style,
+                    onChanged: vm.setStyle,
+                    onEditLogo: _openProfile,
+                  ),
+                  CustomizeTab.signature => CustomizeSignatureTab(
+                    style: state.style,
+                    onChanged: vm.setStyle,
+                    onEditSignature: _openProfile,
+                  ),
+                  CustomizeTab.stamp => CustomizeStampTab(
+                    style: state.style,
+                    onChanged: vm.setStyle,
+                  ),
+                },
+              ),
             ),
             CustomizeTabBar(
               selected: _tab,

@@ -13,6 +13,15 @@ enum CustomizeTab {
   signature,
   stamp;
 
+  /// Shows a list that needs a fixed-height panel to scroll in.
+  bool get scrolls => switch (this) {
+    CustomizeTab.templates ||
+    CustomizeTab.fontSize ||
+    CustomizeTab.options ||
+    CustomizeTab.stamp => true,
+    CustomizeTab.color || CustomizeTab.logo || CustomizeTab.signature => false,
+  };
+
   IconData get icon => switch (this) {
     CustomizeTab.templates => AppIcons.template,
     CustomizeTab.color => AppIcons.palette,
