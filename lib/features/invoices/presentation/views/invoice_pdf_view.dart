@@ -1,30 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/route_names.dart';
 import '../../../../core/constants/app_bar_variant.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/errors/failure.dart';
-import '../../../../core/services/purchases/purchase_providers.dart';
+import '../../../../core/errors/result.dart';
 import '../../../../core/utils/extensions/failure_message_extension.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
-import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
-import '../../../../core/widgets/feedback/error_view.dart';
-import '../../../../core/widgets/feedback/loading_view.dart';
 import '../../../../core/widgets/layout/app_scaffold.dart';
-import '../../../../core/widgets/pdf/choose_pdf_template.dart';
-import '../../../../core/widgets/pdf/pdf_action_bar.dart';
-import '../../../../core/widgets/pdf/pdf_options_bar.dart';
-import '../../../../core/widgets/pdf/pdf_page_list.dart';
-import '../../../../core/widgets/pdf/template_studio_sheet.dart';
 import '../../../business_profile/business_profile.dart';
+import '../../domain/models/invoice_stage.dart';
 import '../view_models/invoice_detail_view_model.dart';
-import '../view_models/invoice_pdf_state.dart';
 import '../view_models/invoice_pdf_view_model.dart';
+import '../widgets/invoice_pdf_pages.dart';
+import '../widgets/invoice_preview_panel.dart';
+import 'invoice_customize_view.dart';
 
-/// The invoice PDF: pick a design and language, see the pages, then share,
-/// print or save.
+/// The invoice preview: the PDF large on top and, under it, the due date,
+/// status (tap to change), amount and client, with Send, Download, Print,
+/// Edit and Customize. A new invoice lands here after saving.
 class InvoicePdfView extends ConsumerWidget {
   const InvoicePdfView({required this.invoiceId, super.key});
 
@@ -52,13 +47,7 @@ class InvoicePdfView extends ConsumerWidget {
       actionLabel: l10n.invoiceMarkSent,
       onAction: () async {
         final result = await vm.markSent();
-        if (result.isOk && context.mounted) {
-          AppSnackbar.show(
-            context,
-            l10n.invoiceMarkedSent,
-            tone: AppSnackbarTone.success,
-          );
-        }
+        if (context.mounted) _report(context, result, l10n.invoiceMarkedSent);
       },
     );
   }
@@ -74,6 +63,49 @@ class InvoicePdfView extends ConsumerWidget {
     }
   }
 
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    await context.pushNamed(
+      RouteNames.invoiceEdit,
+      pathParameters: {RouteNames.idParam: invoiceId},
+    );
+    if (context.mounted) await ref.read(_provider.notifier).render();
+  }
+
+  Future<void> _markPaid(BuildContext context, WidgetRef ref) async {
+    final ok = context.l10n.previewMarkedPaid;
+    final result = await ref.read(_provider.notifier).markPaid();
+    if (context.mounted) _report(context, result, ok);
+  }
+
+  Future<void> _setStage(
+    BuildContext context,
+    WidgetRef ref,
+    InvoiceStage stage,
+  ) async {
+    final l10n = context.l10n;
+    final ok = stage == InvoiceStage.sent
+        ? l10n.invoiceMarkedSent
+        : l10n.invoiceMarkedDraft;
+    final result = await ref
+        .read(invoiceDetailViewModelProvider(invoiceId).notifier)
+        .setStage(stage);
+    if (result.isOk) await ref.read(_provider.notifier).render();
+    if (context.mounted) _report(context, result, ok);
+  }
+
+  static void _report(BuildContext context, Result<void> result, String ok) {
+    switch (result) {
+      case Ok():
+        AppSnackbar.show(context, ok, tone: AppSnackbarTone.success);
+      case Err(:final failure):
+        AppSnackbar.show(
+          context,
+          context.l10n.messageFor(failure),
+          tone: AppSnackbarTone.error,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(_provider.select((s) => s.actionFailure), (_, failure) {
@@ -86,101 +118,23 @@ class InvoicePdfView extends ConsumerWidget {
       ref.read(_provider.notifier).clearActionFailure();
     });
     final state = ref.watch(_provider);
-    final vm = ref.read(_provider.notifier);
-    final ready = state.isReady;
+    final detail = ref.watch(invoiceDetailViewModelProvider(invoiceId)).value;
+    final ready = state.isReady && !state.isBusy;
     return AppScaffold(
-      title: context.l10n.pdfPreviewTitle,
+      title: detail?.invoice.number ?? context.l10n.pdfPreviewTitle,
       variant: AppBarVariant.pushed,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PdfOptionsBar(
-            template: state.template,
-            languageCode: state.languageCode,
-            brandAccentColor: state.brandAccentColor,
-            logoAccentHex: ref.watch(logoAccentHexProvider).value,
-            pageSize: state.pageSize,
-            onPageSize: vm.setPageSize,
-            enabled: !state.isRendering,
-            onAccentColor: vm.setBrandAccentColor,
-            onOpenStudio: () => TemplateStudioSheet.show(
-              context,
-              selectedTemplate: state.template,
-              selectedAccentHex: state.brandAccentColor,
-              isPro: ref.read(proStatusProvider),
-              onSelectTemplate: (template) => choosePdfTemplate(
-                context,
-                ref,
-                template: template,
-                setTemplate: vm.setTemplate,
-              ),
-              onSelectAccentHex: vm.setBrandAccentColor,
-            ),
-            onTemplate: (template) => choosePdfTemplate(
-              context,
-              ref,
-              template: template,
-              setTemplate: vm.setTemplate,
-            ),
-            onLanguage: vm.setLanguage,
-            stampPlacement: state.stampPlacement,
-            onStampPlacement: vm.setStampPlacement,
-          ),
-          Expanded(
-            child: _Pages(state: state, provider: _provider),
-          ),
-        ],
+      body: InvoicePdfPages(invoiceId: invoiceId),
+      bottomBar: InvoicePreviewPanel(
+        detail: detail,
+        ready: ready,
+        onSend: () => _share(context, ref),
+        onDownload: () => _save(context, ref),
+        onPrint: ref.read(_provider.notifier).print,
+        onEdit: () => _edit(context, ref),
+        onCustomize: () => InvoiceCustomizeView.open(context, invoiceId),
+        onMarkPaid: () => _markPaid(context, ref),
+        onStage: (stage) => _setStage(context, ref, stage),
       ),
-      bottomBar: PdfActionBar(
-        busy: state.isBusy,
-        onShare: ready ? () => _share(context, ref) : null,
-        onPrint: ready ? vm.print : null,
-        onSave: ready ? () => _save(context, ref) : null,
-      ),
-    );
-  }
-}
-
-class _Pages extends ConsumerWidget {
-  const _Pages({required this.state, required this.provider});
-
-  final InvoicePdfState state;
-  final InvoicePdfViewModelProvider provider;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final failure = state.renderFailure;
-    if (state.isRendering) {
-      return LoadingView(message: context.l10n.pdfMaking);
-    }
-    if (failure != null) return _Failed(failure: failure, provider: provider);
-    return PdfPageList(pages: state.pages);
-  }
-}
-
-/// Retry, and the system print dialog as a fallback.
-class _Failed extends ConsumerWidget {
-  const _Failed({required this.failure, required this.provider});
-
-  final Failure failure;
-  final InvoicePdfViewModelProvider provider;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final vm = ref.read(provider.notifier);
-    return Column(
-      children: [
-        Expanded(child: ErrorView.fromError(failure, onRetry: vm.render)),
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-          child: AppButton(
-            label: context.l10n.openPrintDialog,
-            icon: AppIcons.print,
-            variant: AppButtonVariant.secondary,
-            onPressed: vm.printWithSystemDialog,
-          ),
-        ),
-      ],
     );
   }
 }

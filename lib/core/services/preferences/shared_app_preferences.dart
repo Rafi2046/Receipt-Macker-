@@ -20,6 +20,7 @@ class SharedAppPreferences implements AppPreferences {
   static const String _adTemplate = 'ad_unlocked_template';
   static const String _brandAccent = 'brand_accent_color';
   static const String _pdfPageSize = 'pdf_page_size';
+  static const String _pdfStyle = 'pdf_style';
   static const String _pro = 'is_pro';
   static const String _firstLaunch = 'first_launch_millis';
   static const String _exports = 'completed_exports';
@@ -41,6 +42,7 @@ class SharedAppPreferences implements AppPreferences {
           _adTemplate,
           _brandAccent,
           _pdfPageSize,
+          _pdfStyle,
           _pro,
           _firstLaunch,
           _exports,
@@ -128,6 +130,12 @@ class SharedAppPreferences implements AppPreferences {
 
   @override
   Future<void> setPdfPageSize(String id) => _prefs.setString(_pdfPageSize, id);
+
+  @override
+  String? get pdfStyle => _prefs.getString(_pdfStyle);
+
+  @override
+  Future<void> setPdfStyle(String json) => _prefs.setString(_pdfStyle, json);
 
   @override
   bool get isPro => _prefs.getBool(_pro) ?? false;

@@ -58,8 +58,10 @@ class InvoiceEditorView extends ConsumerWidget {
       Navigator.of(context).pop(saved);
       return;
     }
+    // A new invoice lands on its preview: send it, set its status or
+    // customize the design from there.
     context.pushReplacementNamed(
-      RouteNames.invoiceDetail,
+      RouteNames.invoicePdf,
       pathParameters: {RouteNames.idParam: saved.id},
     );
   }

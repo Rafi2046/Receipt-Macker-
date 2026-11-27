@@ -111,4 +111,10 @@ abstract final class AppIcons {
   static const IconData unlimited = LucideIcons.infinity;
   static const IconData welcome = LucideIcons.partyPopper;
   static const IconData openExternal = LucideIcons.externalLink;
+
+  // Invoice preview and Customize.
+  static const IconData send = LucideIcons.send;
+  static const IconData fontSize = LucideIcons.aLargeSmall;
+  static const IconData options = LucideIcons.toggleRight;
+  static const IconData logo = LucideIcons.image;
 }

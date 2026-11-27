@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/services/ads/ad_providers.dart';
 import '../../../../core/services/clock.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
 import '../../../../core/services/pdf/pdf_template.dart';
@@ -15,6 +16,10 @@ import '../../../../core/services/purchases/purchase_providers.dart';
 import '../../../../core/services/purchases/template_choice.dart';
 import '../../../../core/services/service_providers.dart';
 import '../../../../core/services/telemetry/analytics_service.dart';
+import '../../../../core/utils/calendar_date.dart';
+import '../../../../core/utils/id_generator.dart';
+import '../../../payments/payments.dart';
+import '../../domain/logic/invoice_calculator.dart';
 import '../../domain/models/invoice_stage.dart';
 import '../../providers.dart';
 import 'invoice_pdf_state.dart';
@@ -46,11 +51,18 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
       languageCode: language,
       brandAccentColor: accent,
       pageSize: PdfPageSize.fromId(prefs.pdfPageSize),
+      style: PdfStyle.fromJson(prefs.pdfStyle),
     );
   }
 
+  /// Bumped by every render; an older render that finishes late is dropped,
+  /// so the preview always matches the latest choice.
+  int _generation = 0;
+
   /// (Re)makes the PDF with the current template and language.
   Future<void> render() async {
+    final generation = ++_generation;
+    bool stale() => !ref.mounted || generation != _generation;
     state = state.copyWith(isRendering: true, renderFailure: null);
     final s = state;
     final result = await ref
@@ -63,17 +75,17 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
           accentColor: s.brandAccentColor,
           stampPlacement: s.stampPlacement,
         );
-    if (!ref.mounted) return;
+    if (stale()) return;
     switch (result) {
       case Ok(:final value):
         try {
           final pages = await ref
               .read(pdfRasterServiceProvider)
               .pages(value.bytes);
-          if (!ref.mounted) return;
+          if (stale()) return;
           state = state.copyWith(pdf: value, pages: pages, isRendering: false);
         } on Object catch (e, st) {
-          if (!ref.mounted) return;
+          if (stale()) return;
           state = state.copyWith(
             isRendering: false,
             renderFailure: PdfFailure(cause: e, stackTrace: st),
@@ -125,6 +137,44 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
     if (placement == state.stampPlacement) return;
     state = state.copyWith(stampPlacement: placement);
     await render();
+  }
+
+  /// Saves the new style for every document and redraws the preview.
+  Future<void> setStyle(PdfStyle style) async {
+    if (style == state.style) return;
+    state = state.copyWith(style: style);
+    await ref.read(appPreferencesProvider).setPdfStyle(style.toJson());
+    await render();
+  }
+
+  /// Records a cash payment for the whole balance, then redraws (the PDF
+  /// shows Paid). Does nothing when nothing is owed.
+  Future<Result<void>> markPaid() async {
+    final found = await ref.read(invoiceRepositoryProvider).find(invoiceId);
+    final invoice = found.valueOrNull;
+    if (invoice == null) return const Err(NotFoundFailure());
+    final due = InvoiceCalculator.calculate(
+      invoice,
+      paidMinor: invoice.paidMinor,
+    ).balance;
+    if (due <= 0) return const Ok(null);
+    final now = ref.read(clockProvider)();
+    final paid = await ref
+        .read(paymentRepositoryProvider)
+        .save(
+          Payment(
+            id: IdGenerator.next(),
+            invoiceId: invoice.id,
+            amountMinor: due,
+            paidOn: CalendarDate.fromLocal(now),
+            method: PaymentMethod.cash,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    if (paid case Err(:final failure)) return Err(failure);
+    if (ref.mounted) await render();
+    return const Ok(null);
   }
 
   /// Opens the share sheet. Returns true when the invoice is still a draft
@@ -184,7 +234,9 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
     final saved = await repo.save(
       invoice.copyWith(stage: InvoiceStage.sent, updatedAt: now),
     );
-    return saved.isOk ? const Ok(null) : const Err(DatabaseFailure());
+    if (!saved.isOk) return const Err(DatabaseFailure());
+    if (ref.mounted) await render();
+    return const Ok(null);
   }
 
   bool get _showBranding =>

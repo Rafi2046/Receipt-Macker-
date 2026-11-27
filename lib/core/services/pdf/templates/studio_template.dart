@@ -43,7 +43,7 @@ abstract final class StudioTemplate {
   <div class="client-row keep">
     <div class="client-col">
       <div class="sub-label">${PdfHtml.esc(doc.buyerHeading)}</div>
-      ${buyer == null ? '<div class="muted">—</div>' : PdfHtml.party(buyer)}
+      ${buyer == null ? (doc.buyerHeading.isEmpty ? '' : '<div class="muted">—</div>') : PdfHtml.party(buyer)}
     </div>
     <div class="meta-col">
       <table class="meta-table">${PdfHtml.fieldRows(doc.meta)}</table>

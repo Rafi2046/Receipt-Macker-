@@ -23,10 +23,7 @@ void main() {
       surface: const Size(400, 1400),
     );
     expect(find.text('Welcome to Pro'), findsOneWidget);
-    expect(
-      find.text('All ${FreePlan.designCount} designs'),
-      findsOneWidget,
-    );
+    expect(find.text('All ${FreePlan.designCount} designs'), findsOneWidget);
     expect(find.text('No ads anywhere'), findsOneWidget);
     expect(find.text('Unlimited clients and items'), findsOneWidget);
 

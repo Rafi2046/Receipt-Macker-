@@ -85,6 +85,12 @@ class FakeAppPreferences implements AppPreferences {
   Future<void> setPdfPageSize(String id) async => pdfPageSize = id;
 
   @override
+  String? pdfStyle;
+
+  @override
+  Future<void> setPdfStyle(String json) async => pdfStyle = json;
+
+  @override
   String? brandAccentColor;
 
   @override

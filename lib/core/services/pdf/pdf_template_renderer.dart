@@ -5,10 +5,12 @@ import 'brand_swatch.dart';
 import 'canvas/canvas_designs.dart';
 import 'canvas/canvas_template.dart';
 import 'models/pdf_document.dart';
+import 'models/pdf_style.dart';
 import 'pdf_blocks.dart';
 import 'pdf_html.dart';
 import 'pdf_page_size.dart';
 import 'pdf_palette.dart';
+import 'pdf_style_css.dart';
 import 'pdf_template.dart';
 import 'templates/atelier_template.dart';
 import 'templates/aurora_template.dart';
@@ -46,6 +48,7 @@ abstract final class PdfTemplateRenderer {
     PdfPageSize size = PdfPageSize.a4,
     String? footer,
     String? accentColor,
+    PdfStyle style = const PdfStyle(),
   }) {
     // The accent goes into CSS; only a real #RRGGBB is let through.
     final hex = HexColor.normalize(accentColor ?? '') ?? BrandSwatch.coral.hex;
@@ -241,10 +244,11 @@ abstract final class PdfTemplateRenderer {
             PdfTemplate.quartz ||
             PdfTemplate.pearl => throw StateError('canvas'),
           };
+    final styled = PdfStyleCss.apply(html, style);
     final line = footer?.trim();
-    if (line == null || line.isEmpty) return html;
+    if (line == null || line.isEmpty) return styled;
     final safe = const HtmlEscape().convert(line);
-    return html.replaceFirst(
+    return styled.replaceFirst(
       '</body>',
       '<p style="margin:8mm 0 0;font-size:8pt;text-align:center;'
           'color:${PdfPalette.muted}">$safe</p></body>',

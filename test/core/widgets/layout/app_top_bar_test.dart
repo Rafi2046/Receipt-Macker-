@@ -18,36 +18,35 @@ void main() {
     expect(find.text('Back'), findsNothing);
   });
 
-  testWidgets(
-    'a pushed screen shows text Back and a centered title',
-    (tester) async {
-      await tester.pumpApp(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const AppScaffold(
-                  title: 'Privacy policy',
-                  variant: AppBarVariant.pushed,
-                  body: SizedBox.shrink(),
-                ),
+  testWidgets('a pushed screen shows text Back and a centered title', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AppScaffold(
+                title: 'Privacy policy',
+                variant: AppBarVariant.pushed,
+                body: SizedBox.shrink(),
               ),
             ),
-            child: const Text('Open'),
           ),
+          child: const Text('Open'),
         ),
-      );
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Privacy policy'), findsOneWidget);
-      expect(find.text('Back'), findsOneWidget);
-      final back = tester.getRect(find.text('Back'));
-      final title = tester.getCenter(find.text('Privacy policy'));
-      expect(title.dy, inInclusiveRange(back.top, back.bottom));
-      expect(title.dx, greaterThan(back.right));
-    },
-  );
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.text('Back'), findsOneWidget);
+    final back = tester.getRect(find.text('Back'));
+    final title = tester.getCenter(find.text('Privacy policy'));
+    expect(title.dy, inInclusiveRange(back.top, back.bottom));
+    expect(title.dx, greaterThan(back.right));
+  });
 
   testWidgets('a tab title is left-aligned', (tester) async {
     await tester.pumpApp(

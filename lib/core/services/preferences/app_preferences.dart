@@ -45,6 +45,11 @@ abstract interface class AppPreferences {
   String? get pdfPageSize;
   Future<void> setPdfPageSize(String id);
 
+  /// The PDF style (text size, logo size, hidden parts) as JSON; null means
+  /// the defaults. See `PdfStyle`.
+  String? get pdfStyle;
+  Future<void> setPdfStyle(String json);
+
   /// Cached Pro flag. Google Play is checked again on startup.
   bool get isPro;
   Future<void> setPro({required bool value});

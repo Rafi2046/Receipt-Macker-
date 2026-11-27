@@ -66,9 +66,8 @@ void main() {
         .thenAnswer((_) async => const Ok('INV-0007'));
     when(() => repo.save(any()))
         .thenAnswer((i) async => Ok(i.positionalArguments.first as Invoice));
-    when(() => payments.save(any())).thenAnswer(
-      (i) async => Ok(i.positionalArguments.first as Payment),
-    );
+    when(() => payments.save(any()))
+        .thenAnswer((i) async => Ok(i.positionalArguments.first as Payment));
     when(() => profiles.load()).thenAnswer(
       (_) async => Ok(
         BusinessProfile(
@@ -179,26 +178,29 @@ void main() {
       ..setMarkPaidOnSave(value: true);
     final saved = await vm.save();
     expect(saved?.paidMinor, 500000);
-    final captured = verify(() => payments.save(captureAny())).captured.single
-        as Payment;
+    final captured =
+        verify(() => payments.save(captureAny())).captured.single as Payment;
     expect(captured.amountMinor, 500000);
     expect(captured.method, PaymentMethod.cash);
     expect(captured.paidOn, today);
     expect(form(p).markPaidOnSave, isFalse);
   });
 
-  test('Paid now payment failure keeps the invoice and reports failure', () async {
-    when(() => payments.save(any()))
-        .thenAnswer((_) async => const Err(DatabaseFailure()));
-    final p = await open();
-    final vm = container.read(p.notifier)
-      ..addItem(testItem())
-      ..setMarkPaidOnSave(value: true);
-    final saved = await vm.save();
-    expect(saved, isNotNull);
-    expect(saved?.paidMinor, 0);
-    expect(form(p).failure, isA<DatabaseFailure>());
-  });
+  test(
+    'Paid now payment failure keeps the invoice and reports failure',
+    () async {
+      when(() => payments.save(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure()));
+      final p = await open();
+      final vm = container.read(p.notifier)
+        ..addItem(testItem())
+        ..setMarkPaidOnSave(value: true);
+      final saved = await vm.save();
+      expect(saved, isNotNull);
+      expect(saved?.paidMinor, 0);
+      expect(form(p).failure, isA<DatabaseFailure>());
+    },
+  );
 
   test('a duplicate number shows on the number field', () async {
     when(() => repo.save(any())).thenAnswer(

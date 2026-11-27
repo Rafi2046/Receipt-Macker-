@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
 import '../../../../core/services/pdf/pdf_template.dart';
@@ -20,6 +21,9 @@ abstract class InvoicePdfState with _$InvoicePdfState {
     String? brandAccentColor,
     @Default(PdfPageSize.a4) PdfPageSize pageSize,
     @Default(StampPlacement.center) StampPlacement stampPlacement,
+
+    /// Text size, logo size and the parts shown (Customize).
+    @Default(PdfStyle()) PdfStyle style,
     RenderedPdf? pdf,
 
     /// The pages as PNG images for the preview.

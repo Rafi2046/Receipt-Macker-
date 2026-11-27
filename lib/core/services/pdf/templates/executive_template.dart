@@ -43,7 +43,7 @@ abstract final class ExecutiveTemplate {
 <div class="meta-section keep">
   <div class="meta-card">
     <div class="section-label">${PdfHtml.esc(doc.buyerHeading)}</div>
-    ${buyer == null ? '<div class="muted">—</div>' : PdfHtml.party(buyer)}
+    ${buyer == null ? (doc.buyerHeading.isEmpty ? '' : '<div class="muted">—</div>') : PdfHtml.party(buyer)}
   </div>
   <div class="meta-card">
     <table class="meta-table">${PdfHtml.fieldRows(doc.meta)}</table>

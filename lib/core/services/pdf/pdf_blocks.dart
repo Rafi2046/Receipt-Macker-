@@ -21,9 +21,11 @@ abstract final class PdfBlocks {
         : '<div class="stamp">${PdfHtml.esc(stamp)}</div>';
   }
 
-  /// "Bill to" heading and the buyer (a dash when there is none).
+  /// "Bill to" heading and the buyer (a dash when there is none). Empty
+  /// when the user hid the whole block (no heading and no buyer).
   static String buyer(PdfDocument doc) {
     final buyer = doc.buyer;
+    if (buyer == null && doc.buyerHeading.isEmpty) return '';
     return '<div class="label">${PdfHtml.esc(doc.buyerHeading)}</div>'
         '${buyer == null ? '<div class="muted">—</div>' : PdfHtml.party(buyer)}';
   }

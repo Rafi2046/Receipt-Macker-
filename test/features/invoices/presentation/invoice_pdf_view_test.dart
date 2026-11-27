@@ -16,6 +16,7 @@ import 'package:receipt_maker/features/invoices/presentation/views/invoice_pdf_v
 import 'package:receipt_maker/features/invoices/providers.dart';
 
 import '../../../helpers/fake_app_preferences.dart';
+import '../../../helpers/mock_repositories.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/test_env.dart';
 
@@ -30,6 +31,7 @@ void main() {
   });
 
   late _MockPdfRepo repo;
+  late MockInvoiceRepository invoices;
   late _MockRaster raster;
   final pdf = RenderedPdf(
     path: '/x.pdf',
@@ -59,6 +61,7 @@ void main() {
     surface: const Size(360, 740),
     overrides: [
       invoicePdfRepositoryProvider.overrideWithValue(repo),
+      invoiceRepositoryProvider.overrideWithValue(invoices),
       pdfRasterServiceProvider.overrideWithValue(raster),
       logoAccentHexProvider.overrideWith((ref) async => null),
       appPreferencesProvider.overrideWithValue(
@@ -70,6 +73,9 @@ void main() {
   setUp(() {
     repo = _MockPdfRepo();
     raster = _MockRaster();
+    invoices = MockInvoiceRepository();
+    when(() => invoices.watch('inv1'))
+        .thenAnswer((_) => Stream.value(testInvoice()));
     when(() => raster.pages(any())).thenAnswer((_) async => [tinyPng]);
   });
 
@@ -79,10 +85,10 @@ void main() {
     await pump(tester);
     await tester.pump();
     expect(find.text('Making the PDF…'), findsOneWidget);
-    final share = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Share'),
+    final send = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Send invoice'),
     );
-    expect(share.onPressed, isNull, reason: 'nothing to share yet');
+    expect(send.onPressed, isNull, reason: 'nothing to send yet');
   });
 
   testWidgets('a failure offers Retry and the print dialog', (tester) async {
@@ -99,12 +105,41 @@ void main() {
     await tester.pumpAndSettle();
     // Inside InteractiveViewer the finder treats pages as offstage.
     expect(find.byType(Image, skipOffstage: false), findsOneWidget);
-    final share = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Share'),
+    final send = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Send invoice'),
     );
-    expect(share.onPressed, isNotNull);
-    expect(find.text('Classic'), findsOneWidget);
-    expect(find.text('বাংলা'), findsOneWidget);
+    expect(send.onPressed, isNotNull);
+    expect(find.text('INV-0001'), findsOneWidget, reason: 'title');
+    expect(find.text('Draft'), findsOneWidget, reason: 'status');
+    expect(find.text('No client'), findsOneWidget);
+    for (final action in ['Download', 'Print', 'Edit', 'Customize']) {
+      expect(find.text(action), findsOneWidget);
+    }
+  });
+
+  testWidgets('the status menu offers Mark as paid and Mark as sent', (
+    tester,
+  ) async {
+    stubRender(() async => Ok(pdf));
+    await pump(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Change status'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark as paid'), findsOneWidget);
+    expect(find.text('Mark as sent'), findsOneWidget);
+  });
+
+  testWidgets('Customize opens the tools over a live preview', (tester) async {
+    stubRender(() async => Ok(pdf));
+    await pump(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Customize'));
+    await tester.pumpAndSettle();
+    expect(find.text('Templates'), findsOneWidget);
+    await tester.tap(find.text('Options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invoice info'), findsOneWidget);
+    expect(find.text('Issue date'), findsOneWidget);
   });
 
   testWidgets('fits at 2x font in Bangla', (tester) async {
@@ -112,6 +147,6 @@ void main() {
     await pump(tester, language: 'bn', textScale: 2);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('শেয়ার'), findsOneWidget);
+    expect(find.text('ইনভয়েস পাঠান'), findsOneWidget);
   });
 }

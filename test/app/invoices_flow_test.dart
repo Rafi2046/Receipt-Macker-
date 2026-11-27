@@ -92,25 +92,32 @@ void main() {
 
     await tap(tester, find.text('Save'));
     expect(find.text('Invoice saved'), findsOneWidget);
-    expect(find.text('Draft'), findsOneWidget);
-    expect(find.text('৳5,750'), findsNWidgets(2), reason: 'header, total');
+    // A new invoice lands on its preview.
+    expect(find.text('Send invoice'), findsOneWidget);
+    expect(find.text('Karim Store'), findsOneWidget, reason: 'client');
+    expect(find.text('Sent'), findsOneWidget, reason: 'saving sends it');
 
-    await menu(tester, 'Mark as sent');
-    expect(find.text('Sent'), findsOneWidget);
+    await tap(tester, find.byTooltip('Change status'));
+    await tap(tester, find.text('Move back to draft'));
+    expect(find.text('Draft'), findsOneWidget);
+
+    await tester.pageBack();
+    await settle(tester);
+    Finder listed(String n) => find.textContaining(n, findRichText: true);
+    await tap(tester, listed('INV-0001'));
+    expect(find.text('৳5,750'), findsNWidgets(2), reason: 'header, total');
 
     await menu(tester, 'Duplicate');
     expect(find.text('INV-0002'), findsOneWidget);
     await tap(tester, find.text('Save'));
-    expect(find.text('INV-0002'), findsOneWidget);
-    expect(find.text('Draft'), findsOneWidget, reason: 'a copy is a draft');
+    expect(find.text('INV-0002'), findsOneWidget, reason: 'preview title');
+    expect(find.text('Send invoice'), findsOneWidget);
 
     await tester.pageBack();
     await settle(tester);
     await menu(tester, 'Delete');
     await tap(tester, find.widgetWithText(FilledButton, 'Delete'));
     expect(find.text('Invoice deleted'), findsOneWidget);
-    // The list shows the number inside the "number • due date" line.
-    Finder listed(String n) => find.textContaining(n, findRichText: true);
     expect(listed('INV-0002'), findsOneWidget);
     expect(listed('INV-0001'), findsNothing);
     await tester.tearDownFullApp(env);

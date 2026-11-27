@@ -1,0 +1,164 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_colors.dart';
+import '../../../../core/constants/app_bar_variant.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/pdf/pdf_template_catalog_entry.dart';
+import '../../../../core/services/purchases/purchase_providers.dart';
+import '../../../../core/utils/extensions/l10n_extension.dart';
+import '../../../../core/widgets/layout/app_scaffold.dart';
+import '../../../../core/widgets/pdf/accent_color_row.dart';
+import '../../../../core/widgets/pdf/choose_pdf_template.dart';
+import '../../../../core/widgets/pdf/stamp_placement_row.dart';
+import '../../../business_profile/business_profile.dart';
+import '../view_models/invoice_pdf_view_model.dart';
+import '../widgets/customize/customize_logo_tab.dart';
+import '../widgets/customize/customize_options_tab.dart';
+import '../widgets/customize/customize_signature_tab.dart';
+import '../widgets/customize/customize_tab.dart';
+import '../widgets/customize/customize_tab_bar.dart';
+import '../widgets/customize/customize_templates_tab.dart';
+import '../widgets/customize/customize_text_tab.dart';
+import '../widgets/invoice_pdf_pages.dart';
+
+/// Change how the invoice looks, with a live preview: template, color,
+/// text size, which parts show, logo, signature and the paid stamp.
+/// Every change is saved at once and used for later documents too.
+class InvoiceCustomizeView extends ConsumerStatefulWidget {
+  const InvoiceCustomizeView({required this.invoiceId, super.key});
+
+  final String invoiceId;
+
+  /// Opens over the current page; the preview below shares its state.
+  static Future<void> open(BuildContext context, String invoiceId) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => InvoiceCustomizeView(invoiceId: invoiceId),
+        ),
+      );
+
+  @override
+  ConsumerState<InvoiceCustomizeView> createState() =>
+      _InvoiceCustomizeViewState();
+}
+
+class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
+  CustomizeTab _tab = CustomizeTab.templates;
+
+  static const double _panelHeight = 200;
+
+  InvoicePdfViewModelProvider get _provider =>
+      invoicePdfViewModelProvider(widget.invoiceId);
+
+  Future<void> _pick(PdfTemplateCatalogEntry entry) async {
+    final vm = ref.read(_provider.notifier);
+    await choosePdfTemplate(
+      context,
+      ref,
+      template: entry.layout,
+      setTemplate: vm.setTemplate,
+    );
+    if (!mounted || ref.read(_provider).template != entry.layout) return;
+    await vm.setBrandAccentColor(entry.accentHex);
+  }
+
+  Future<void> _openProfile() async {
+    await context.pushNamed(RouteNames.businessProfile);
+    // The logo or signature may have changed.
+    if (mounted) await ref.read(_provider.notifier).render();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(_provider);
+    final vm = ref.read(_provider.notifier);
+    return AppScaffold(
+      title: l10n.customizeTitle,
+      variant: AppBarVariant.pushed,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: Text(l10n.customizeDone),
+        ),
+      ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: InvoicePdfPages(invoiceId: widget.invoiceId)),
+          Container(
+            height: _panelHeight,
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            decoration: BoxDecoration(
+              color: context.appColors.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppSpacing.xxl),
+              ),
+            ),
+            child: switch (_tab) {
+              CustomizeTab.templates => CustomizeTemplatesTab(
+                template: state.template,
+                accentHex: state.brandAccentColor,
+                isPro: ref.watch(proStatusProvider),
+                onPick: _pick,
+              ),
+              CustomizeTab.color => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: AccentColorRow(
+                    selectedHex: state.brandAccentColor,
+                    template: state.template,
+                    logoHex: ref.watch(logoAccentHexProvider).value,
+                    onSelected: vm.setBrandAccentColor,
+                  ),
+                ),
+              ),
+              CustomizeTab.fontSize => CustomizeTextTab(
+                style: state.style,
+                languageCode: state.languageCode,
+                pageSize: state.pageSize,
+                onStyle: vm.setStyle,
+                onLanguage: vm.setLanguage,
+                onPageSize: vm.setPageSize,
+              ),
+              CustomizeTab.options => CustomizeOptionsTab(
+                style: state.style,
+                onChanged: vm.setStyle,
+              ),
+              CustomizeTab.logo => CustomizeLogoTab(
+                style: state.style,
+                onChanged: vm.setStyle,
+                onEditLogo: _openProfile,
+              ),
+              CustomizeTab.signature => CustomizeSignatureTab(
+                style: state.style,
+                onChanged: vm.setStyle,
+                onEditSignature: _openProfile,
+              ),
+              CustomizeTab.stamp => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePadding,
+                ),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: StampPlacementRow(
+                    placement: state.stampPlacement,
+                    onSelected: vm.setStampPlacement,
+                  ),
+                ),
+              ),
+            },
+          ),
+          CustomizeTabBar(
+            selected: _tab,
+            onSelected: (tab) => setState(() => _tab = tab),
+          ),
+        ],
+      ),
+    );
+  }
+}

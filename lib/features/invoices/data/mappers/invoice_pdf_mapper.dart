@@ -2,6 +2,7 @@ import '../../../../core/services/pdf/models/pdf_document.dart';
 import '../../../../core/services/pdf/models/pdf_field.dart';
 import '../../../../core/services/pdf/models/pdf_line.dart';
 import '../../../../core/services/pdf/models/pdf_party.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/stamp_placement.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -44,45 +45,52 @@ class InvoicePdfMapper {
     String? documentTitle,
     InvoiceStatus? status,
     StampPlacement? stampPlacement,
+    PdfStyle style = const PdfStyle(),
   }) {
     final currency = invoice.currencyCode;
     String money(int minor) => format.currency(minor, currency);
-    final bill = invoice.billTo;
+    final bill = style.shows(PdfPart.billTo) ? invoice.billTo : null;
+    bool on(PdfPart part) => style.shows(part);
     return PdfDocument(
       languageCode: format.languageCode,
       title: documentTitle ?? l10n.pdfInvoiceTitle,
       number: format.localizeDigits(invoice.number),
       seller: PdfParty(
         name: seller.name,
-        logoDataUri: logoDataUri,
+        logoDataUri: on(PdfPart.logo) ? logoDataUri : null,
         lines: [
-          seller.address,
-          _digits([seller.phone, seller.email].join('   ')),
-          seller.website,
-          if (seller.taxId.trim().isNotEmpty)
+          if (on(PdfPart.businessAddress)) seller.address,
+          if (on(PdfPart.businessContact))
+            _digits([seller.phone, seller.email].join('   ')),
+          if (on(PdfPart.businessWebsite)) seller.website,
+          if (on(PdfPart.businessTaxId) && seller.taxId.trim().isNotEmpty)
             l10n.pdfTaxId(format.localizeDigits(seller.taxId)),
         ],
       ),
       meta: [
-        PdfField(
-          label: l10n.fieldIssueDate,
-          value: format.calendarDate(invoice.issueDate),
-        ),
-        PdfField(
-          label: l10n.fieldDueDate,
-          value: format.calendarDate(invoice.dueDate),
-        ),
+        if (on(PdfPart.issueDate))
+          PdfField(
+            label: l10n.fieldIssueDate,
+            value: format.calendarDate(invoice.issueDate),
+          ),
+        if (on(PdfPart.dueDate))
+          PdfField(
+            label: l10n.fieldDueDate,
+            value: format.calendarDate(invoice.dueDate),
+          ),
       ],
       buyer: bill == null
           ? null
           : PdfParty(
               name: bill.name,
               lines: [
-                bill.address,
-                _digits([bill.phone, bill.email].join('   ')),
+                if (on(PdfPart.clientAddress)) bill.address,
+                if (on(PdfPart.clientContact))
+                  _digits([bill.phone, bill.email].join('   ')),
               ],
             ),
-      buyerHeading: l10n.sectionBillTo,
+      // Hidden in Customize: no heading, so the block is left out.
+      buyerHeading: on(PdfPart.billTo) ? l10n.sectionBillTo : '',
       columns: [
         l10n.pdfColItem,
         l10n.pdfColQty,
@@ -93,10 +101,10 @@ class InvoicePdfMapper {
         for (final (i, line) in invoice.lines.indexed)
           PdfLine(
             name: line.name,
-            description: line.description,
+            description: on(PdfPart.itemDescription) ? line.description : '',
             quantity: [
               format.quantity(line.quantityMilli),
-              if (line.unit.isNotEmpty) line.unit,
+              if (on(PdfPart.itemUnit) && line.unit.isNotEmpty) line.unit,
             ].join(' '),
             unitPrice: money(line.unitPriceMinor),
             amount: money(totals.lines[i].net),
@@ -113,14 +121,15 @@ class InvoicePdfMapper {
             ],
       notes: [
         for (final (label, text) in [
-          (l10n.fieldNotes, invoice.notes),
-          (l10n.fieldTerms, invoice.terms),
-          (l10n.fieldPaymentInstructions, invoice.paymentInstructions),
+          if (on(PdfPart.notes)) (l10n.fieldNotes, invoice.notes),
+          if (on(PdfPart.terms)) (l10n.fieldTerms, invoice.terms),
+          if (on(PdfPart.paymentInstructions))
+            (l10n.fieldPaymentInstructions, invoice.paymentInstructions),
         ])
           if (text.trim().isNotEmpty)
             PdfField(label: label, value: _digits(text)),
       ],
-      signatureDataUri: signatureDataUri,
+      signatureDataUri: on(PdfPart.signature) ? signatureDataUri : null,
       signatureLabel: l10n.pdfSignature,
       pageLabelParts: l10n
           .pdfPageOf(_page, _pages)

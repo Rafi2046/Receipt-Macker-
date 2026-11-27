@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/services/pdf/html_pdf_converter.dart';
 import '../../../../core/services/pdf/models/pdf_document.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
 import '../../../../core/services/pdf/pdf_fonts.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
@@ -31,7 +32,9 @@ class InvoicePdfRepositoryImpl implements InvoicePdfRepository {
     this._fonts,
     this._cacheDirectory, {
     PdfPageSize Function()? pageSize,
-  }) : _pageSize = pageSize ?? _a4;
+    PdfStyle Function()? style,
+  }) : _pageSize = pageSize ?? _a4,
+       _style = style ?? _plain;
 
   final InvoiceRepository _invoices;
   final BusinessProfileRepository _profiles;
@@ -43,6 +46,11 @@ class InvoicePdfRepositoryImpl implements InvoicePdfRepository {
   final PdfPageSize Function() _pageSize;
 
   static PdfPageSize _a4() => PdfPageSize.a4;
+
+  /// Text size, logo size and hidden parts, read for every PDF.
+  final PdfStyle Function() _style;
+
+  static PdfStyle _plain() => const PdfStyle();
 
   static const String _folder = 'pdf';
 
@@ -132,6 +140,7 @@ class InvoicePdfRepositoryImpl implements InvoicePdfRepository {
       doc,
       fontsCss: await _fonts.css(),
       size: _pageSize(),
+      style: _style(),
       footer: showBranding ? l10n.pdfMadeWith : null,
       accentColor: accentColor,
     );
@@ -163,6 +172,7 @@ class InvoicePdfRepositoryImpl implements InvoicePdfRepository {
       signatureDataUri: await _dataUri(profile.signaturePath),
       status: status,
       stampPlacement: stampPlacement,
+      style: _style(),
     );
   }
 

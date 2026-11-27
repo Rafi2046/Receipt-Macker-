@@ -7,6 +7,7 @@ import '../../../../core/errors/result.dart';
 import '../../../../core/services/pdf/html_pdf_converter.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
 import '../../../../core/services/pdf/pdf_fonts.dart';
+import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
 import '../../../../core/services/pdf/pdf_template.dart';
 import '../../../../core/services/pdf/pdf_template_renderer.dart';
@@ -30,7 +31,9 @@ class ReceiptPdfRepositoryImpl implements ReceiptPdfRepository {
     this._fonts,
     this._cacheDirectory, {
     PdfPageSize Function()? pageSize,
-  }) : _pageSize = pageSize ?? _a4;
+    PdfStyle Function()? style,
+  }) : _pageSize = pageSize ?? _a4,
+       _style = style ?? _plain;
 
   final PaymentRepository _payments;
   final InvoiceRepository _invoices;
@@ -43,6 +46,11 @@ class ReceiptPdfRepositoryImpl implements ReceiptPdfRepository {
   final PdfPageSize Function() _pageSize;
 
   static PdfPageSize _a4() => PdfPageSize.a4;
+
+  /// Text size, logo size and hidden parts, read for every PDF.
+  final PdfStyle Function() _style;
+
+  static PdfStyle _plain() => const PdfStyle();
 
   static const String _folder = 'pdf';
 
@@ -142,6 +150,7 @@ class ReceiptPdfRepositoryImpl implements ReceiptPdfRepository {
       doc,
       fontsCss: await _fonts.css(),
       size: _pageSize(),
+      style: _style(),
       footer: showBranding ? l10n.pdfMadeWith : null,
       accentColor: accentColor,
     );

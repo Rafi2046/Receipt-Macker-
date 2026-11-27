@@ -52,10 +52,7 @@ void main() {
   test('circular status stamp uses accent color and placement', () {
     expect(render(doc()), isNot(contains('qb-status-stamp')));
     final html = render(
-      doc().copyWith(
-        stamp: 'Paid',
-        stampPlacement: StampPlacement.topRight,
-      ),
+      doc().copyWith(stamp: 'Paid', stampPlacement: StampPlacement.topRight),
     );
     expect(html, contains('class="qb-status-stamp qb-stamp-topRight"'));
     expect(html, contains('>PAID</text>'));
