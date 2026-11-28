@@ -10,8 +10,8 @@ import 'package:receipt_maker/features/shopping_lists/domain/models/shopping_lis
 void main() {
   late AppDatabase db;
   late ShoppingListRepositoryImpl repo;
-  var now = DateTime.utc(2026, 11, 1, 8);
-  final created = DateTime.utc(2026, 10, 1);
+  var now = DateTime.utc(2026, 11, 2, 8);
+  final created = DateTime.utc(2026, 10, 5);
 
   ShoppingList list(String id, String name) => ShoppingList(
     id: id,
@@ -27,7 +27,7 @@ void main() {
   setUp(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     db = AppDatabase(NativeDatabase.memory());
-    now = DateTime.utc(2026, 11, 1, 8);
+    now = DateTime.utc(2026, 11, 2, 8);
     repo = ShoppingListRepositoryImpl(db.shoppingListDao, now: () => now);
   });
   tearDown(() => db.close());

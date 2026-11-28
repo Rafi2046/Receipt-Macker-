@@ -21,6 +21,8 @@ import '../../features/settings/presentation/views/privacy_policy_view.dart';
 import '../../features/settings/presentation/views/settings_view.dart';
 import '../../features/settings/presentation/views/support_view.dart';
 import '../../features/settings/presentation/views/terms_view.dart';
+import '../../features/shopping_lists/presentation/views/shopping_list_view.dart';
+import '../../features/shopping_lists/presentation/views/shopping_lists_view.dart';
 import '../shell/app_shell.dart';
 import 'invoice_routes.dart';
 import 'quote_routes.dart';
@@ -110,6 +112,7 @@ GoRouter appRouter(Ref ref) {
         builder: (_, _) => const SettingsView(),
       ),
       _itemRoutes,
+      _shoppingListRoutes,
       if (kDebugMode) ..._debugRoutes,
     ],
   );
@@ -160,6 +163,21 @@ final GoRoute _itemRoutes = GoRoute(
       path: RouteNames.itemEditPath,
       builder: (_, state) =>
           ItemEditorView(itemId: state.pathParameters[RouteNames.idParam]),
+    ),
+  ],
+);
+
+final GoRoute _shoppingListRoutes = GoRoute(
+  name: RouteNames.shoppingLists,
+  path: RouteNames.shoppingListsPath,
+  builder: (_, _) => const ShoppingListsView(),
+  routes: [
+    GoRoute(
+      name: RouteNames.shoppingList,
+      path: RouteNames.shoppingListPath,
+      builder: (_, state) => ShoppingListView(
+        listId: state.pathParameters[RouteNames.idParam] ?? '',
+      ),
     ),
   ],
 );

@@ -10,6 +10,10 @@ abstract final class FreePlan {
   static bool canAddItem({required bool isPro, required int count}) =>
       isPro || count < AppConstants.freeItemLimit;
 
+  /// Lists already made stay usable after Pro ends; only new ones are gated.
+  static bool canAddShoppingList({required bool isPro, required int count}) =>
+      isPro || count < AppConstants.freeShoppingListLimit;
+
   /// [adUnlockedId] is the one Pro template a free user opened with a
   /// rewarded ad; it stays usable until they pick another template.
   static bool canUse(

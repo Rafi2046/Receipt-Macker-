@@ -35,6 +35,14 @@ void main() {
       expect(FreePlan.canAddItem(isPro: true, count: 200), isTrue);
     });
 
+    test('canAddShoppingList allows one list free, unlimited with Pro', () {
+      expect(AppConstants.freeShoppingListLimit, 1);
+      expect(FreePlan.canAddShoppingList(isPro: false, count: 0), isTrue);
+      expect(FreePlan.canAddShoppingList(isPro: false, count: 1), isFalse);
+      expect(FreePlan.canAddShoppingList(isPro: true, count: 1), isTrue);
+      expect(FreePlan.canAddShoppingList(isPro: true, count: 50), isTrue);
+    });
+
     test('canUse gates every layout but the three free ones', () {
       expect(PdfTemplate.freeLayouts, {
         PdfTemplate.classic,

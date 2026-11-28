@@ -24,6 +24,8 @@ abstract interface class AnalyticsService {
 
   Future<void> logBackupExported();
 
+  Future<void> logShoppingListCreated();
+
   Future<void> logProPurchased({required String productId});
 
   Future<void> logEvent(String name, {Map<String, Object>? parameters});
@@ -68,6 +70,9 @@ class FirebaseAnalyticsService implements AnalyticsService {
   Future<void> logBackupExported() => logEvent('backup_exported');
 
   @override
+  Future<void> logShoppingListCreated() => logEvent('shopping_list_created');
+
+  @override
   Future<void> logProPurchased({required String productId}) =>
       logEvent('pro_purchased', parameters: {'product_id': productId});
 
@@ -104,6 +109,9 @@ class NoopAnalyticsService implements AnalyticsService {
 
   @override
   Future<void> logBackupExported() async {}
+
+  @override
+  Future<void> logShoppingListCreated() async {}
 
   @override
   Future<void> logProPurchased({required String productId}) async {}
@@ -147,6 +155,9 @@ class FakeAnalyticsService implements AnalyticsService {
 
   @override
   Future<void> logBackupExported() => logEvent('backup_exported');
+
+  @override
+  Future<void> logShoppingListCreated() => logEvent('shopping_list_created');
 
   @override
   Future<void> logProPurchased({required String productId}) =>

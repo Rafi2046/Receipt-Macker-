@@ -36,6 +36,7 @@ class ProWelcomeView extends StatelessWidget {
       (l10n.proUnlockedNoAds, l10n.proBenefitNoAds),
       (l10n.proUnlockedNoFooter, l10n.proBenefitNoFooter),
       (l10n.proUnlockedUnlimited, l10n.proBenefitUnlimited),
+      (l10n.proUnlockedShoppingLists, l10n.proBenefitShoppingLists),
     ];
     return PopScope(
       // Back goes home, not to the paywall that was just completed.

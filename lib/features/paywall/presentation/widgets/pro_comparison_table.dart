@@ -40,6 +40,13 @@ class ProComparisonTable extends StatelessWidget {
         l10n.proRowClientsFree(limits),
         l10n.proRowUnlimited,
       ),
+      (
+        l10n.proRowShoppingLists,
+        l10n.proRowShoppingListsFree(
+          format.integer(AppConstants.freeShoppingListLimit),
+        ),
+        l10n.proRowUnlimited,
+      ),
       (l10n.proRowFooter, l10n.proRowFooterFree, l10n.proRowFooterPro),
       (l10n.proRowAds, l10n.proRowAdsFree, l10n.proRowAdsPro),
       (l10n.proRowBackup, _yes, _yes),

@@ -42,6 +42,11 @@ abstract final class RouteNames {
   static const String itemEdit = 'itemEdit';
   static const String itemEditPath = _editPath;
 
+  static const String shoppingLists = 'shoppingLists';
+  static const String shoppingListsPath = '/lists';
+  static const String shoppingList = 'shoppingList';
+  static const String shoppingListPath = ':$idParam';
+
   static const String invoices = 'invoices';
   static const String invoicesPath = '/invoices';
   static const String invoiceNew = 'invoiceNew';

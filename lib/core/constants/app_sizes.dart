@@ -27,6 +27,9 @@ abstract final class AppSizes {
   static const double pageShadowBlur = 6;
   static const double progressSm = 20;
   static const double progressStroke = 2.5;
+
+  /// Thin progress bar (shopping list cards).
+  static const double progressBar = 4;
   static const double emptyStateMaxWidth = 360;
   static const double emptyIllustration = 160;
   static const double imagePreviewHeight = 96;

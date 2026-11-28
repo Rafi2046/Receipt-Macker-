@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_icons.dart';
@@ -6,10 +7,13 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/utils/extensions/l10n_extension.dart';
 import '../../core/widgets/display/icon_badge.dart';
 import '../../core/widgets/layout/app_card.dart';
+import '../../features/shopping_lists/presentation/view_models/shopping_list_creator.dart';
+import '../../features/shopping_lists/presentation/widgets/shopping_list_launcher.dart';
 import '../router/route_names.dart';
 import '../theme/app_colors.dart';
 
-/// What the dock's create button makes: an invoice or an estimate.
+/// What the dock's create button makes: an invoice, an estimate or a
+/// shopping list.
 abstract final class CreateChoiceSheet {
   static Future<void> show(BuildContext context) async {
     final route = await showModalBottomSheet<String>(
@@ -27,6 +31,14 @@ abstract final class CreateChoiceSheet {
       builder: (_) => const _Body(),
     );
     if (route == null || !context.mounted) return;
+    if (route == RouteNames.shoppingLists) {
+      // A new list asks for a name and may hit the free limit first.
+      final creator = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(shoppingListCreatorProvider.notifier);
+      return ShoppingListLauncher.startNew(context, creator);
+    }
     await context.pushNamed(route);
   }
 }
@@ -69,6 +81,13 @@ class _Body extends StatelessWidget {
             title: l10n.quoteNewTitle,
             hint: l10n.createEstimateHint,
             route: RouteNames.quoteNew,
+          ),
+          _Choice(
+            icon: AppIcons.shoppingList,
+            tone: colors.success,
+            title: l10n.shoppingListNew,
+            hint: l10n.shoppingListCreateHint,
+            route: RouteNames.shoppingLists,
           ),
         ],
       ),
