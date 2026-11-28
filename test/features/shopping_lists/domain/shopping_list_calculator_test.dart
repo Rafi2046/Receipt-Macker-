@@ -2,19 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:receipt_maker/features/shopping_lists/domain/logic/shopping_list_calculator.dart';
 import 'package:receipt_maker/features/shopping_lists/domain/models/shopping_list_item.dart';
 
-ShoppingListItem _item({
-  int? price,
-  int qty = 1000,
-  bool checked = false,
-}) => ShoppingListItem(
-  id: 'i',
-  listId: 'l',
-  name: 'Rice',
-  position: 0,
-  quantityMilli: qty,
-  estPriceMinor: price,
-  isChecked: checked,
-);
+ShoppingListItem _item({int? price, int qty = 1000, bool checked = false}) =>
+    ShoppingListItem(
+      id: 'i',
+      listId: 'l',
+      name: 'Rice',
+      position: 0,
+      quantityMilli: qty,
+      estPriceMinor: price,
+      isChecked: checked,
+    );
 
 void main() {
   group('ShoppingListCalculator.lineMinor', () {
@@ -27,7 +24,10 @@ void main() {
 
     test('rounds each line half-up', () {
       // 0.333 x 1.5 = 0.4995 -> 0.50
-      expect(ShoppingListCalculator.lineMinor(_item(price: 333, qty: 1500)), 500);
+      expect(
+        ShoppingListCalculator.lineMinor(_item(price: 333, qty: 1500)),
+        500,
+      );
       // 0.01 x 0.25 = 0.0025 -> 0.00
       expect(ShoppingListCalculator.lineMinor(_item(price: 1, qty: 250)), 0);
     });

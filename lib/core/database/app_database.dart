@@ -12,6 +12,7 @@ import 'daos/invoice_dao.dart';
 import 'daos/item_dao.dart';
 import 'daos/payment_dao.dart';
 import 'daos/quote_dao.dart';
+import 'daos/shopping_list_dao.dart';
 import 'tables/business_profiles_table.dart';
 import 'tables/clients_table.dart';
 import 'tables/invoice_lines_table.dart';
@@ -23,6 +24,8 @@ import 'tables/quote_lines_table.dart';
 import 'tables/quote_numbering_table.dart';
 import 'tables/quotes_table.dart';
 import 'tables/receipt_numbering_table.dart';
+import 'tables/shopping_list_items_table.dart';
+import 'tables/shopping_lists_table.dart';
 
 part 'app_database.g.dart';
 
@@ -43,6 +46,8 @@ part 'app_database.g.dart';
     QuotesTable,
     QuoteLinesTable,
     QuoteNumberingTable,
+    ShoppingListsTable,
+    ShoppingListItemsTable,
   ],
   daos: [
     BusinessProfileDao,
@@ -51,6 +56,7 @@ part 'app_database.g.dart';
     InvoiceDao,
     PaymentDao,
     QuoteDao,
+    ShoppingListDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -68,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -108,6 +114,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.items, schema.items.defaultQuantityMilli);
         await m.addColumn(schema.items, schema.items.discountType);
         await m.addColumn(schema.items, schema.items.discountValue);
+      },
+      from8To9: (m, schema) async {
+        await m.createTable(schema.shoppingLists);
+        await m.createTable(schema.shoppingListItems);
       },
     ),
     beforeOpen: (details) async {

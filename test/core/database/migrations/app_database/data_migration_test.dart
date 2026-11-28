@@ -107,4 +107,20 @@ void main() {
     expect(item.discountValue, 0);
     await db.close();
   });
+
+  test('v8 to v9 keeps items and adds empty shopping lists', () async {
+    final schema = await verifier.schemaAt(8);
+    schema.rawDatabase.execute(
+      'INSERT INTO items (id, name, unit_price_minor, currency_code, '
+      'default_tax_basis_points, created_at, updated_at) '
+      "VALUES ('i', 'Rice', 9000, 'BDT', 0, 1760000000, 1760000000)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 9);
+
+    expect((await db.select(db.itemsTable).getSingle()).name, 'Rice');
+    expect(await db.select(db.shoppingListsTable).get(), isEmpty);
+    expect(await db.select(db.shoppingListItemsTable).get(), isEmpty);
+    await db.close();
+  });
 }
