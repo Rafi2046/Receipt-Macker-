@@ -51,6 +51,7 @@ Freelancers, small shops, online (Facebook/Instagram) sellers, service providers
 10. **Backup & restore**: export all data to a single file (share to Google Drive/email/files) and restore from it. Offline apps must protect users from losing data when they change phones.
 11. **Monetization**: AdMob + Pro subscription (see section 9).
 12. **Analytics**: Firebase Analytics + Crashlytics (events only, never personal or invoice data).
+13. **Shopping lists** (added by owner): bazar / restock checklists with quantity, unit, optional estimated price and totals (estimated, bought so far, remaining). Entry from Settings and the center create sheet. Not in v1: share as text, reusable templates, picking from the Items catalog.
 
 ### 1.4 Later (v1.1+). Do NOT build unless asked.
 Estimates/quotations (convert to invoice), recurring invoices, multiple business profiles, expense tracking, reports export to Excel/CSV, client statements, custom template colors/fonts, more templates, home-screen widget, reminders for due invoices (local notifications), QR code with payment info on the invoice.
@@ -375,6 +376,7 @@ Status colors are semantic and identical across the app: Draft = neutral, Sent =
 | Small "Made with QuickBill" footer on PDF | `[DECISION: yes/no]` | Removed |
 | Clients / items | Up to `[N]` | Unlimited |
 | Backup & restore | Manual | Manual + reminders |
+| Shopping lists | 1 list | Unlimited (decided) |
 | Ads | Yes | None |
 
 ### 9.2 Ads
@@ -397,7 +399,7 @@ Status colors are semantic and identical across the app: Draft = neutral, Sent =
 
 ## 11. Analytics & privacy
 
-- Firebase Analytics events only: `invoice_created`, `invoice_exported` (template id), `payment_recorded`, `receipt_created`, `backup_exported`, `paywall_viewed` (source), `pro_purchased`, `pro_restored`. No names, amounts, client data, phone numbers or emails in any event or crash log.
+- Firebase Analytics events only: `invoice_created`, `invoice_exported` (template id), `payment_recorded`, `receipt_created`, `backup_exported`, `paywall_viewed` (source), `pro_purchased`, `pro_restored`, `shopping_list_created`. No names, amounts, client data, phone numbers or emails in any event or crash log.
 - Crashlytics on in release only.
 - Privacy policy must state: data stays on device, backups are user-controlled files, AdMob + Firebase usage, Google Play purchases, no account.
 
