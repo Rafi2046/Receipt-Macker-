@@ -5,12 +5,15 @@ import 'package:signature/signature.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_document_colors.dart';
+import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_radius.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
+import '../../../../core/widgets/display/icon_badge.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import 'signature_canvas.dart';
 
 /// Bottom sheet with a drawing pad. Resolves to PNG bytes (transparent
 /// background, dark ink) or null when cancelled.
@@ -23,6 +26,9 @@ class SignaturePadSheet extends StatefulWidget {
         useRootNavigator: true,
         isScrollControlled: true,
         useSafeArea: true,
+        showDragHandle: true,
+        backgroundColor: context.appColors.background,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheet),
         builder: (_) => const SignaturePadSheet(),
       );
 
@@ -58,47 +64,83 @@ class _SignaturePadSheetState extends State<SignaturePadSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.pagePadding),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          Text(l10n.signaturePadTitle, style: context.textStyles.titleMedium),
-          ClipRRect(
-            borderRadius: AppRadius.card,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: context.appColors.border),
-                borderRadius: AppRadius.card,
-              ),
-              child: Signature(
-                controller: _controller,
-                height: AppSizes.signaturePadHeight,
-                backgroundColor: AppDocumentColors.paper,
-              ),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.pagePadding,
+          0,
+          AppSpacing.pagePadding,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _Header(),
+            const SizedBox(height: AppSpacing.xl),
+            SignatureCanvas(controller: _controller),
+            const SizedBox(height: AppSpacing.xxl),
+            Row(
+              spacing: AppSpacing.md,
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: l10n.cancel,
+                    variant: AppButtonVariant.secondary,
+                    expand: true,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                Expanded(
+                  child: AppButton(
+                    label: l10n.save,
+                    icon: AppIcons.check,
+                    expand: true,
+                    onPressed: _save,
+                  ),
+                ),
+              ],
             ),
-          ),
-          Row(
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final l10n = context.l10n;
+    return Row(
+      spacing: AppSpacing.md,
+      children: [
+        IconBadge(icon: AppIcons.signature, color: colors.primary),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.xxs,
             children: [
-              AppButton(
-                label: l10n.clear,
-                variant: AppButtonVariant.text,
-                onPressed: _controller.clear,
+              Text(
+                l10n.signaturePadTitle,
+                style: context.textStyles.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const Spacer(),
-              AppButton(
-                label: l10n.cancel,
-                variant: AppButtonVariant.text,
-                onPressed: () => Navigator.of(context).pop(),
+              Text(
+                l10n.signatureHint,
+                style: context.textStyles.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              AppButton(label: l10n.save, onPressed: _save),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -32,6 +32,11 @@ abstract final class AppSizes {
   static const double imagePreviewHeight = 96;
   static const double signaturePadHeight = 220;
   static const double signatureStroke = 2.5;
+
+  /// Signature pad: round tool buttons, and the baseline's distance from
+  /// the pad's bottom edge.
+  static const double signatureTool = 36;
+  static const double signatureBaseline = 48;
   static const double languageCardHeight = 72;
   static const double swatch = 56;
   static const double accentDot = 32;

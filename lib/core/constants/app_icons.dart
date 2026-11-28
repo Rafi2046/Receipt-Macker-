@@ -54,6 +54,8 @@ abstract final class AppIcons {
   static const IconData website = LucideIcons.globe;
   static const IconData image = LucideIcons.imagePlus;
   static const IconData signature = LucideIcons.signature;
+  static const IconData undo = LucideIcons.undo2;
+  static const IconData eraser = LucideIcons.eraser;
   static const IconData back = LucideIcons.chevronLeft;
   static const IconData forward = LucideIcons.arrowRight;
   static const IconData check = LucideIcons.check;

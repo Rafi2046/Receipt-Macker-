@@ -160,6 +160,8 @@
   "signatureHint": "Drawn with your finger, shown on invoices and receipts",
   "addSignature": "Draw signature",
   "signaturePadTitle": "Sign inside the box",
+  "signatureSignHere": "Sign here",
+  "signatureUndo": "Undo last stroke",
   "signatureEmpty": "Draw your signature first",
   "businessProfileTitle": "Business profile",
   "profileSaved": "Business profile saved",
