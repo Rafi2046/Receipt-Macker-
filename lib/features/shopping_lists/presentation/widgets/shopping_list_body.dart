@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/extensions/failure_message_extension.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
+import '../../../../core/widgets/feedback/empty_state.dart';
 import '../../../../core/widgets/layout/app_card.dart';
 import '../../../../core/widgets/layout/section_header.dart';
 import '../../domain/models/shopping_list_item.dart';
@@ -78,6 +79,14 @@ class ShoppingListBody extends ConsumerWidget {
           ),
         );
 
+    if (state.isEmpty) {
+      return EmptyState(
+        icon: AppIcons.shoppingList,
+        title: l10n.shoppingListEmptyTitle,
+        message: l10n.shoppingListNoItems,
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pagePadding,
@@ -90,17 +99,6 @@ class ShoppingListBody extends ConsumerWidget {
           ShoppingTotalsCard(totals: state.totals, currencyCode: currency),
           const SizedBox(height: AppSpacing.lg),
         ],
-        if (state.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-            child: Text(
-              l10n.shoppingListNoItems,
-              textAlign: TextAlign.center,
-              style: context.textStyles.bodyMedium?.copyWith(
-                color: context.appColors.textSecondary,
-              ),
-            ),
-          ),
         if (state.toBuy.isNotEmpty) rows(state.toBuy, stepper: true),
         if (state.bought.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sectionGap),
