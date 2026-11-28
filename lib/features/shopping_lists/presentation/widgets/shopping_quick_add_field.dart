@@ -5,7 +5,6 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_radius.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
-import '../../../../core/widgets/buttons/app_icon_button.dart';
 
 /// Type an item and press enter (or +) to add it. The field clears and
 /// keeps focus so a whole list can be typed in one go.
@@ -31,7 +30,11 @@ class _ShoppingQuickAddFieldState extends State<ShoppingQuickAddField> {
 
   void _submit() {
     final text = _controller.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      // Nothing typed yet: open the keyboard instead of doing nothing.
+      _focus.requestFocus();
+      return;
+    }
     widget.onAdd(text);
     _controller.clear();
     _focus.requestFocus();
@@ -67,11 +70,14 @@ class _ShoppingQuickAddFieldState extends State<ShoppingQuickAddField> {
         ),
         suffixIcon: Padding(
           padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
-          child: AppIconButton(
-            icon: AppIcons.add,
-            semanticLabel: l10n.shoppingListAdd,
-            filled: true,
+          child: IconButton.filled(
             onPressed: _submit,
+            tooltip: l10n.shoppingListAdd,
+            icon: const Icon(AppIcons.add),
+            style: IconButton.styleFrom(
+              backgroundColor: colors.primary,
+              foregroundColor: colors.onPrimary,
+            ),
           ),
         ),
       ),
