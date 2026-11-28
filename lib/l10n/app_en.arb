@@ -1180,7 +1180,6 @@
   "@shoppingListProgress": {"placeholders": {"bought": {"type": "String"}, "total": {"type": "String"}}},
   "shoppingListNoItems": "No items yet. Type above to add one.",
   "shoppingListQuickAddHint": "Add an item, e.g. Rice",
-  "shoppingListAdd": "Add item",
   "shoppingListEstimated": "Estimated total",
   "shoppingListBought": "Bought so far",
   "shoppingListRemaining": "Still to buy",

@@ -1008,7 +1008,6 @@
   "shoppingListProgress": "{total}টির মধ্যে {bought}টি কেনা",
   "shoppingListNoItems": "এখনো কিছু নেই। ওপরে লিখে যোগ করুন।",
   "shoppingListQuickAddHint": "জিনিস লিখুন, যেমন চাল",
-  "shoppingListAdd": "যোগ করুন",
   "shoppingListEstimated": "আনুমানিক মোট",
   "shoppingListBought": "এ পর্যন্ত কেনা",
   "shoppingListRemaining": "কেনা বাকি",
