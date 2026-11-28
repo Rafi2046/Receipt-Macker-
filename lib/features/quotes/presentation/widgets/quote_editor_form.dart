@@ -141,8 +141,9 @@ class QuoteEditorForm extends ConsumerWidget {
           onChoose: () => _pickClient(context, ref),
           onRemove: draft.billTo == null ? null : vm.clearClient,
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sectionGap),
         SectionHeader(title: l10n.quoteItems),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,18 +214,21 @@ class QuoteEditorForm extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sectionGap),
         SectionHeader(title: l10n.sectionAdjustments),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: QuoteAdjustmentsSection(draft: draft, vm: vm),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sectionGap),
         SectionHeader(title: l10n.quoteSectionNotes),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: QuoteNotesSection(draft: draft, vm: vm),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sectionGap),
         SectionHeader(title: l10n.quoteSectionStatus),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           child: Wrap(
             spacing: AppSpacing.sm,

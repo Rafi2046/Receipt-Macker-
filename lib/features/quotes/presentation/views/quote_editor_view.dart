@@ -160,12 +160,12 @@ class QuoteEditorView extends ConsumerWidget {
                           label: l10n.quotePreview,
                           icon: AppIcons.pdf,
                           variant: AppButtonVariant.secondary,
+                          expand: true,
                           onPressed: busy ? null : () => _preview(context, ref),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
-                        flex: 2,
                         child: AppButton(
                           label: l10n.save,
                           expand: true,
