@@ -50,7 +50,10 @@ void main() {
   late _MockRepo repo;
   late FakeAnalyticsService analytics;
 
-  setUpAll(() => registerFallbackValue(list));
+  setUpAll(() {
+    registerFallbackValue(list);
+    registerFallbackValue(item('x'));
+  });
 
   setUp(() {
     repo = _MockRepo();
@@ -159,6 +162,24 @@ void main() {
 
       await vm.toggle(item('rice'));
       verify(() => repo.setChecked('rice', checked: true)).called(1);
+    });
+
+    test('stepper adds one, and never drops below one', () async {
+      when(() => repo.watchDetail('l')).thenAnswer(
+        (_) => Stream.value(ShoppingListDetail(list: list, items: [])),
+      );
+      when(() => repo.updateItem(any()))
+          .thenAnswer((_) async => const Ok(null));
+      final vm = container().read(shoppingListViewModelProvider('l').notifier);
+
+      await vm.stepQuantity(item('rice'), up: true);
+      final saved =
+          verify(() => repo.updateItem(captureAny())).captured.single
+              as ShoppingListItem;
+      expect(saved.quantityMilli, 2000);
+
+      await vm.stepQuantity(item('rice'), up: false);
+      verifyNever(() => repo.updateItem(any()));
     });
   });
 }

@@ -13,12 +13,14 @@ import '../../../../core/widgets/feedback/form_skeleton.dart';
 import '../../../../core/widgets/layout/app_scaffold.dart';
 import '../view_models/shopping_list_view_model.dart';
 import '../view_models/shopping_list_view_state.dart';
+import '../widgets/shopping_add_bar.dart';
 import '../widgets/shopping_list_action.dart';
 import '../widgets/shopping_list_body.dart';
 import '../widgets/shopping_list_menu.dart';
 import '../widgets/shopping_list_name_sheet.dart';
 
-/// One shopping list: quick-add on top, items to buy, then bought ones.
+/// One shopping list: items to buy, then bought ones, with an add bar
+/// pinned above the keyboard.
 class ShoppingListView extends ConsumerWidget {
   const ShoppingListView({required this.listId, super.key});
 
@@ -38,6 +40,13 @@ class ShoppingListView extends ConsumerWidget {
             onSelected: (a) => _onAction(context, ref, state, a),
           ),
       ],
+      bottomBarAboveKeyboard: true,
+      bottomBar: state == null
+          ? null
+          : ShoppingAddBar(
+              listId: listId,
+              onAdd: (name) => _add(context, ref, name),
+            ),
       body: async.when(
         data: (s) => s == null
             ? const ErrorView.fromError(NotFoundFailure())
@@ -47,6 +56,20 @@ class ShoppingListView extends ConsumerWidget {
             ErrorView.fromError(e, onRetry: () => ref.invalidate(provider)),
       ),
     );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref, String name) async {
+    final result = await ref
+        .read(shoppingListViewModelProvider(listId).notifier)
+        .addItem(name);
+    if (!context.mounted) return;
+    if (result case Err(:final failure)) {
+      AppSnackbar.show(
+        context,
+        context.l10n.messageFor(failure),
+        tone: AppSnackbarTone.error,
+      );
+    }
   }
 
   Future<void> _onAction(

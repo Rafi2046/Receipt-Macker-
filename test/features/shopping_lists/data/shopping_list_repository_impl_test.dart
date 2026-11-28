@@ -117,4 +117,16 @@ void main() {
     expect(await repo.watchDetail('a').first, isNull);
     expect(await db.select(db.shoppingListItemsTable).get(), isEmpty);
   });
+
+  test('frequent names count across lists, most used first', () async {
+    await repo.saveList(list('a', 'November'));
+    await repo.saveList(list('b', 'December'));
+    await repo.addItem('a', 'Rice');
+    await repo.addItem('a', 'Salt');
+    await repo.addItem('b', 'rice');
+    await repo.addItem('b', 'Eggs');
+    final names = await repo.watchFrequentNames().first;
+    expect(names.first.toLowerCase(), 'rice');
+    expect(names.length, 3);
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/errors/result.dart';
+import '../../domain/logic/shopping_quantity.dart';
 import '../../domain/models/shopping_list_item.dart';
 import '../../domain/repositories/shopping_list_repository.dart';
 import '../../providers.dart';
@@ -27,6 +28,15 @@ class ShoppingListViewModel extends _$ShoppingListViewModel {
 
   Future<Result<void>> toggle(ShoppingListItem item) =>
       _repo.setChecked(item.id, checked: !item.isChecked);
+
+  /// The row's − / + buttons.
+  Future<Result<void>> stepQuantity(ShoppingListItem item, {required bool up}) {
+    final qty = up
+        ? ShoppingQuantity.increase(item.quantityMilli)
+        : ShoppingQuantity.decrease(item.quantityMilli);
+    if (qty == item.quantityMilli) return Future.value(const Ok(null));
+    return _repo.updateItem(item.copyWith(quantityMilli: qty));
+  }
 
   Future<Result<void>> updateItem(ShoppingListItem item) =>
       _repo.updateItem(item);

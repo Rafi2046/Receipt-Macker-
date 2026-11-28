@@ -13,6 +13,9 @@ abstract interface class ShoppingListRepository {
 
   Future<Result<int>> countLists();
 
+  /// Item names used before on any list, most often used first.
+  Stream<List<String>> watchFrequentNames({int limit = 30});
+
   Future<Result<ShoppingList>> saveList(ShoppingList list);
 
   Future<Result<void>> deleteList(String id);

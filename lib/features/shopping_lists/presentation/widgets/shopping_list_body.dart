@@ -15,10 +15,10 @@ import '../view_models/shopping_list_view_model.dart';
 import '../view_models/shopping_list_view_state.dart';
 import 'shopping_item_row.dart';
 import 'shopping_item_sheet.dart';
-import 'shopping_quick_add_field.dart';
 import 'shopping_totals_card.dart';
 
-/// The list screen's content: quick-add, totals, items to buy, bought.
+/// The list screen's content: totals, items to buy, then bought ones.
+/// Items are added from the screen's bottom bar.
 class ShoppingListBody extends ConsumerWidget {
   const ShoppingListBody({
     required this.listId,
@@ -47,6 +47,9 @@ class ShoppingListBody extends ConsumerWidget {
     }
 
     Future<void> edit(ShoppingListItem item) async {
+      // Otherwise the add box gets focus back and the keyboard pops up
+      // when the sheet closes.
+      FocusManager.instance.primaryFocus?.unfocus();
       final edited = await ShoppingItemSheet.show(
         context,
         item: item,
@@ -56,31 +59,33 @@ class ShoppingListBody extends ConsumerWidget {
       if (edited != null) await run(vm.updateItem(edited));
     }
 
-    Widget rows(List<ShoppingListItem> items) => AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Column(
-        children: [
-          for (final item in items)
-            ShoppingItemRow(
-              item: item,
-              currencyCode: currency,
-              onToggle: () => run(vm.toggle(item)),
-              onTap: () => edit(item),
-            ),
-        ],
-      ),
-    );
+    Widget rows(List<ShoppingListItem> items, {required bool stepper}) =>
+        AppCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Column(
+            children: [
+              for (final item in items)
+                ShoppingItemRow(
+                  item: item,
+                  currencyCode: currency,
+                  onToggle: () => run(vm.toggle(item)),
+                  onTap: () => edit(item),
+                  onStep: stepper
+                      ? ({required up}) => run(vm.stepQuantity(item, up: up))
+                      : null,
+                ),
+            ],
+          ),
+        );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.pagePadding,
         AppSpacing.sm,
         AppSpacing.pagePadding,
-        AppSpacing.xxxl,
+        AppSpacing.xxl,
       ),
       children: [
-        ShoppingQuickAddField(onAdd: (name) => run(vm.addItem(name))),
-        const SizedBox(height: AppSpacing.lg),
         if (state.showsTotals) ...[
           ShoppingTotalsCard(totals: state.totals, currencyCode: currency),
           const SizedBox(height: AppSpacing.lg),
@@ -96,7 +101,7 @@ class ShoppingListBody extends ConsumerWidget {
               ),
             ),
           ),
-        if (state.toBuy.isNotEmpty) rows(state.toBuy),
+        if (state.toBuy.isNotEmpty) rows(state.toBuy, stepper: true),
         if (state.bought.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sectionGap),
           SectionHeader(
@@ -105,7 +110,7 @@ class ShoppingListBody extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          rows(state.bought),
+          rows(state.bought, stepper: false),
         ],
       ],
     );

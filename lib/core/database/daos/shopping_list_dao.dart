@@ -61,6 +61,17 @@ class ShoppingListDao extends DatabaseAccessor<AppDatabase>
     shoppingListItemsTable,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  /// Item names used across all lists, most often used first (then most
+  /// recently added). Spelling of the latest use wins.
+  Stream<List<String>> watchFrequentNames({required int limit}) =>
+      customSelect(
+        'SELECT name FROM shopping_list_items '
+        'GROUP BY LOWER(TRIM(name)) '
+        'ORDER BY COUNT(*) DESC, MAX(rowid) DESC LIMIT ?',
+        variables: [Variable.withInt(limit)],
+        readsFrom: {shoppingListItemsTable},
+      ).watch().map((rows) => [for (final r in rows) r.read<String>('name')]);
+
   Future<int> countLists() async {
     final count = shoppingListsTable.id.count();
     final query = selectOnly(shoppingListsTable)..addColumns([count]);

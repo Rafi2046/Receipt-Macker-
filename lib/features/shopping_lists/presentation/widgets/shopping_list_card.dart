@@ -58,10 +58,12 @@ class ShoppingListCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      context.l10n.shoppingListProgress(
-                        format.integer(summary.checkedCount),
-                        format.integer(total),
-                      ),
+                      total == 0
+                          ? context.l10n.shoppingListCardEmpty
+                          : context.l10n.shoppingListProgress(
+                              format.integer(summary.checkedCount),
+                              format.integer(total),
+                            ),
                       style: context.textStyles.bodySmall?.copyWith(
                         color: colors.textSecondary,
                       ),

@@ -30,6 +30,10 @@ abstract final class AppSizes {
 
   /// Thin progress bar (shopping list cards).
   static const double progressBar = 4;
+
+  /// Round − / + inside a 48dp tap target.
+  static const double stepperButton = 28;
+  static const double stepperLabelMax = 64;
   static const double emptyStateMaxWidth = 360;
   static const double emptyIllustration = 160;
   static const double imagePreviewHeight = 96;

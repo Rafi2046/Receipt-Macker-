@@ -34,6 +34,10 @@ class ShoppingListRepositoryImpl implements ShoppingListRepository {
       _dao.watchOneWithItems(id).map((l) => l?.toDetail());
 
   @override
+  Stream<List<String>> watchFrequentNames({int limit = 30}) =>
+      _dao.watchFrequentNames(limit: limit);
+
+  @override
   Future<Result<int>> countLists() =>
       Result.guard(_dao.countLists, onError: _db);
 

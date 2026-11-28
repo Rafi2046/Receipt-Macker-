@@ -1006,7 +1006,7 @@
   "shoppingListDefaultName": "বাজারের তালিকা",
   "shoppingListRename": "নাম বদলান",
   "shoppingListProgress": "{total}টির মধ্যে {bought}টি কেনা",
-  "shoppingListNoItems": "এখনো কিছু নেই। ওপরে লিখে যোগ করুন।",
+  "shoppingListNoItems": "এখনো কিছু নেই। নিচে লিখুন বা একটি সাজেশনে ট্যাপ করুন।",
   "shoppingListQuickAddHint": "জিনিস লিখুন, যেমন চাল",
   "shoppingListEstimated": "আনুমানিক মোট",
   "shoppingListBought": "এ পর্যন্ত কেনা",
@@ -1029,5 +1029,10 @@
   "proRowShoppingLists": "বাজারের তালিকা",
   "proRowShoppingListsFree": "{count}টি",
   "proUnlockedShoppingLists": "যত খুশি বাজারের তালিকা",
-  "proBenefitShoppingLists": "প্রতিটি বাজার ও মাল কেনার জন্য আলাদা তালিকা।"
+  "proBenefitShoppingLists": "প্রতিটি বাজার ও মাল কেনার জন্য আলাদা তালিকা।",
+  "shoppingCommonItems": "চাল,ডাল,সয়াবিন তেল,পেঁয়াজ,আলু,রসুন,আদা,ডিম,লবণ,চিনি,আটা,দুধ,চা পাতা,মাছ,মুরগি,কাঁচা মরিচ,সবজি,সাবান",
+  "shoppingListAdd": "যোগ করুন",
+  "shoppingListCardEmpty": "এখনো কিছু নেই",
+  "shoppingListLess": "{name} কমান",
+  "shoppingListMore": "{name} বাড়ান"
 }

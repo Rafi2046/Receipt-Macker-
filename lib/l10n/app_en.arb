@@ -1178,7 +1178,7 @@
   "shoppingListRename": "Rename list",
   "shoppingListProgress": "{bought} of {total} bought",
   "@shoppingListProgress": {"placeholders": {"bought": {"type": "String"}, "total": {"type": "String"}}},
-  "shoppingListNoItems": "No items yet. Type above to add one.",
+  "shoppingListNoItems": "No items yet. Type below or tap a suggestion.",
   "shoppingListQuickAddHint": "Add an item, e.g. Rice",
   "shoppingListEstimated": "Estimated total",
   "shoppingListBought": "Bought so far",
@@ -1204,5 +1204,12 @@
   "proRowShoppingListsFree": "{count} list",
   "@proRowShoppingListsFree": {"placeholders": {"count": {"type": "String"}}},
   "proUnlockedShoppingLists": "Unlimited shopping lists",
-  "proBenefitShoppingLists": "A list for every bazar trip and restock."
+  "proBenefitShoppingLists": "A list for every bazar trip and restock.",
+  "shoppingCommonItems": "Rice,Dal,Soybean oil,Onion,Potato,Garlic,Ginger,Eggs,Salt,Sugar,Flour,Milk,Tea,Fish,Chicken,Green chili,Vegetables,Soap",
+  "shoppingListAdd": "Add item",
+  "shoppingListCardEmpty": "No items yet",
+  "shoppingListLess": "Less {name}",
+  "@shoppingListLess": {"placeholders": {"name": {"type": "String"}}},
+  "shoppingListMore": "More {name}",
+  "@shoppingListMore": {"placeholders": {"name": {"type": "String"}}}
 }

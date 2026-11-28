@@ -4,18 +4,20 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/utils/money.dart';
 import '../../domain/logic/shopping_list_calculator.dart';
+import '../../domain/logic/shopping_quantity.dart';
 import '../../domain/models/shopping_list_item.dart';
+import 'shopping_quantity_stepper.dart';
 
-/// A checkbox and the item: "Rice" over "5 kg · ৳400". Bought items are
-/// struck through and dimmed; the checkbox also says it to screen readers.
+/// A checkbox, the item and its quantity. Items still to buy get a − / +
+/// stepper; bought items are struck through and show "5 kg · ৳450".
 class ShoppingItemRow extends StatelessWidget {
   const ShoppingItemRow({
     required this.item,
     required this.currencyCode,
     required this.onToggle,
     required this.onTap,
+    this.onStep,
     super.key,
   });
 
@@ -24,37 +26,43 @@ class ShoppingItemRow extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onTap;
 
-  /// "5 kg · ৳450", or null for a plain item (one, no unit, no price).
-  String? _details(AppFormatters format) {
-    final plain =
-        item.quantityMilli == Money.quantityScale &&
-        item.unit.isEmpty &&
-        item.estPriceMinor == null;
-    if (plain) return null;
+  /// − / + pressed (`up` true for +). Null hides the stepper.
+  final void Function({required bool up})? onStep;
+
+  String _quantity(AppFormatters format) {
     final qty = format.quantity(item.quantityMilli);
-    final unit = item.unit.isEmpty ? qty : '$qty ${item.unit}';
+    return item.unit.isEmpty ? qty : '$qty ${item.unit}';
+  }
+
+  String? _price(AppFormatters format) {
     final line = ShoppingListCalculator.lineMinor(item);
-    return line == null
-        ? unit
-        : '$unit · ${format.currency(line, currencyCode)}';
+    return line == null ? null : format.currency(line, currencyCode);
+  }
+
+  /// Bought rows: "5 kg · ৳450", or null for a plain item.
+  String? _boughtDetails(AppFormatters format) {
+    final price = _price(format);
+    final plain =
+        item.quantityMilli == ShoppingQuantity.minimum && item.unit.isEmpty;
+    if (plain) return price;
+    return price == null ? _quantity(format) : '${_quantity(format)} · $price';
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     final format = AppFormatters(Localizations.localeOf(context).languageCode);
     final checked = item.isChecked;
-    final details = _details(format);
-    final muted = checked ? colors.textSecondary : colors.textPrimary;
+    final step = onStep;
+    final details = step == null ? _boughtDetails(format) : _price(format);
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
         child: Padding(
           padding: const EdgeInsetsDirectional.only(
-            end: AppSpacing.lg,
-            top: AppSpacing.xs,
-            bottom: AppSpacing.xs,
+            end: AppSpacing.xs,
+            top: AppSpacing.xxs,
+            bottom: AppSpacing.xxs,
           ),
           child: Row(
             children: [
@@ -64,30 +72,61 @@ class ShoppingItemRow extends StatelessWidget {
                 semanticLabel: item.name,
               ),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      style: context.textStyles.bodyLarge?.copyWith(
-                        color: muted,
-                        decoration: checked ? TextDecoration.lineThrough : null,
-                      ),
-                    ),
-                    if (details != null)
-                      Text(
-                        details,
-                        style: context.textStyles.bodySmall?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                  ],
+                child: _NameAndDetails(
+                  name: item.name,
+                  details: details,
+                  checked: checked,
                 ),
               ),
+              if (step != null)
+                ShoppingQuantityStepper(
+                  itemName: item.name,
+                  label: _quantity(format),
+                  canDecrease: ShoppingQuantity.canDecrease(item.quantityMilli),
+                  onDecrease: () => step(up: false),
+                  onIncrease: () => step(up: true),
+                ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NameAndDetails extends StatelessWidget {
+  const _NameAndDetails({
+    required this.name,
+    required this.details,
+    required this.checked,
+  });
+
+  final String name;
+  final String? details;
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final line = details;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          name,
+          style: context.textStyles.bodyLarge?.copyWith(
+            color: checked ? colors.textSecondary : colors.textPrimary,
+            decoration: checked ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        if (line != null)
+          Text(
+            line,
+            style: context.textStyles.bodySmall?.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+      ],
     );
   }
 }
