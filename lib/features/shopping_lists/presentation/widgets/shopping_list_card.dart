@@ -70,12 +70,10 @@ class ShoppingListCard extends StatelessWidget {
                 ),
               ),
               if (summary.totals.estimatedMinor > 0)
-                Flexible(
-                  child: AmountText(
-                    minor: summary.totals.estimatedMinor,
-                    currencyCode: summary.currencyCode,
-                    alignment: AlignmentDirectional.centerEnd,
-                  ),
+                AmountText(
+                  minor: summary.totals.estimatedMinor,
+                  currencyCode: summary.currencyCode,
+                  alignment: AlignmentDirectional.centerEnd,
                 ),
             ],
           ),

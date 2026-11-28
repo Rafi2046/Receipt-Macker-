@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_radius.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import 'shopping_list_action.dart';
 
@@ -30,6 +31,12 @@ class ShoppingListMenu extends StatelessWidget {
     return PopupMenuButton<ShoppingListAction>(
       icon: const Icon(AppIcons.moreVert),
       tooltip: l10n.shoppingListMenu,
+      color: context.appColors.surface,
+      surfaceTintColor: context.appColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.card,
+        side: BorderSide(color: context.appColors.border),
+      ),
       onSelected: onSelected,
       itemBuilder: (_) => [
         item(ShoppingListAction.rename, l10n.shoppingListRename),

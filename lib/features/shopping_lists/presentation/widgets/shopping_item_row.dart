@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/utils/money.dart';
 import '../../domain/logic/shopping_list_calculator.dart';
 import '../../domain/models/shopping_list_item.dart';
 
@@ -23,7 +24,13 @@ class ShoppingItemRow extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onTap;
 
-  String _details(AppFormatters format) {
+  /// "5 kg · ৳450", or null for a plain item (one, no unit, no price).
+  String? _details(AppFormatters format) {
+    final plain =
+        item.quantityMilli == Money.quantityScale &&
+        item.unit.isEmpty &&
+        item.estPriceMinor == null;
+    if (plain) return null;
     final qty = format.quantity(item.quantityMilli);
     final unit = item.unit.isEmpty ? qty : '$qty ${item.unit}';
     final line = ShoppingListCalculator.lineMinor(item);
@@ -37,6 +44,7 @@ class ShoppingItemRow extends StatelessWidget {
     final colors = context.appColors;
     final format = AppFormatters(Localizations.localeOf(context).languageCode);
     final checked = item.isChecked;
+    final details = _details(format);
     final muted = checked ? colors.textSecondary : colors.textPrimary;
     return InkWell(
       onTap: onTap,
@@ -66,12 +74,13 @@ class ShoppingItemRow extends StatelessWidget {
                         decoration: checked ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    Text(
-                      _details(format),
-                      style: context.textStyles.bodySmall?.copyWith(
-                        color: colors.textSecondary,
+                    if (details != null)
+                      Text(
+                        details,
+                        style: context.textStyles.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
