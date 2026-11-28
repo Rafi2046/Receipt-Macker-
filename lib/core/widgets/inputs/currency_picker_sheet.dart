@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../constants/app_currencies.dart';
 import '../../constants/app_icons.dart';
-import '../../constants/app_radius.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_spacing.dart';
 import '../../utils/extensions/l10n_extension.dart';
@@ -66,21 +65,10 @@ class _CurrencyPickerSheetState extends State<_CurrencyPickerSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.md),
-          Center(
-            child: Container(
-              width: AppSpacing.xxxl,
-              height: AppSpacing.xs,
-              decoration: BoxDecoration(
-                color: colors.border,
-                borderRadius: AppRadius.chip,
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.pagePadding,
-              AppSpacing.lg,
+              0,
               AppSpacing.pagePadding,
               AppSpacing.sm,
             ),
