@@ -13,7 +13,7 @@ abstract final class AppConstants {
       'https://play.google.com/store/account/subscriptions?package=$packageId';
 
   /// Date shown as "last updated" on the privacy policy and terms.
-  static final DateTime legalUpdatedOn = DateTime(2026, 11, 22);
+  static final DateTime legalUpdatedOn = DateTime(2026, 11, 29);
 
   static const String databaseFileName = 'app.sqlite';
 
