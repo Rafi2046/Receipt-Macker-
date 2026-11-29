@@ -47,7 +47,6 @@ class SettingsDebugGroup extends ConsumerWidget {
               trailing: AppSwitch(value: pro, onChanged: toggle),
             ),
             tool(l10n.themePreviewTitle, RouteNames.themePreview),
-            tool(l10n.designDirectionsTitle, RouteNames.designDirections),
             tool(l10n.galleryTitle, RouteNames.widgetGallery),
           ],
         ),

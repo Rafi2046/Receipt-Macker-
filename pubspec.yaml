@@ -104,7 +104,7 @@ flutter:
           weight: 500
         - asset: assets/fonts/NotoSansBengali-Bold.ttf
           weight: 700
-    # Latin display faces for the UI mock. Bangla still falls back to Noto Sans Bengali.
+    # Latin UI face. Bangla falls back to Noto Sans Bengali.
     - family: Manrope
       fonts:
         - asset: assets/fonts/Manrope-Regular.ttf
@@ -113,13 +113,4 @@ flutter:
         - asset: assets/fonts/Manrope-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Manrope-Bold.ttf
-          weight: 700
-    - family: PlusJakartaSans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
-        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
