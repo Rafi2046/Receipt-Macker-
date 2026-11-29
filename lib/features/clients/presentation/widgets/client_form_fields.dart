@@ -193,10 +193,14 @@ class _ClientTextField extends StatelessWidget {
     ClientField.name => (l10n.fieldClientName, l10n.fieldClientNameHint),
     ClientField.phone => (l10n.fieldPhone, l10n.fieldOptional),
     ClientField.email => (l10n.fieldEmail, l10n.fieldOptional),
-    ClientField.address ||
-    ClientField.addressLine2 ||
-    ClientField.shippingAddress ||
-    ClientField.shippingAddressLine2 => (l10n.fieldAddress, l10n.fieldOptional),
+    ClientField.address || ClientField.shippingAddress => (
+      l10n.fieldAddress,
+      l10n.fieldAddressLine1Hint,
+    ),
+    ClientField.addressLine2 || ClientField.shippingAddressLine2 => (
+      l10n.fieldAddress,
+      l10n.fieldAddressLine2Hint,
+    ),
     ClientField.taxRegistrationName => (
       l10n.fieldTaxRegistrationName,
       l10n.fieldOptional,

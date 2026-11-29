@@ -84,6 +84,36 @@ void main() {
     expect(html, isNot(contains('class="stamp"')));
   });
 
+  test('auto placement puts the seal beside the totals in every template', () {
+    final stamped = doc().copyWith(
+      stamp: 'Unpaid',
+      stampPlacement: StampPlacement.auto,
+    );
+    for (final t in PdfTemplate.values) {
+      final html = render(stamped, t);
+      // In the page flow, never a floating overlay that can cover items.
+      expect(html, isNot(contains('class="qb-status-stamp')), reason: t.id);
+      expect(
+        'class="qb-stamp-inline"'.allMatches(html).length,
+        1,
+        reason: '${t.id} draws the seal once',
+      );
+      expect(
+        html.indexOf('class="qb-stamp-inline"'),
+        greaterThan(html.indexOf('</tbody>')),
+        reason: '${t.id} puts the seal after the items',
+      );
+    }
+  });
+
+  test('a seal the user placed stays a floating overlay', () {
+    final html = render(
+      doc().copyWith(stamp: 'Paid', stampPlacement: StampPlacement.custom),
+    );
+    expect(html, contains('qb-stamp-custom'));
+    expect(html, isNot(contains('class="qb-stamp-inline"')));
+  });
+
   test('line breaks in descriptions are kept', () {
     expect(render(doc()), contains('Line one<br>Line two'));
   });

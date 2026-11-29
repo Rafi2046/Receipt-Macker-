@@ -131,12 +131,23 @@ class InvoicePdfMapper {
       stamp: status == null ? null : stampLabel(l10n, status),
       stampPlacement: status == null
           ? null
-          : (on(PdfPart.stamp) ? stampPlacement : StampPlacement.none),
+          : (on(PdfPart.stamp)
+                ? _placement(stampPlacement, style)
+                : StampPlacement.none),
       stampX: style.stampX,
       stampY: style.stampY,
       stampSizeMm: style.stampSize.mm,
     );
   }
+
+  /// A seal the user never moved sits beside the totals, so it cannot
+  /// cover the items; once dragged in Customize it stays where they put it.
+  static StampPlacement? _placement(
+    StampPlacement? placement,
+    PdfStyle style,
+  ) => placement == StampPlacement.custom && style.stampAtDefault
+      ? StampPlacement.auto
+      : placement;
 
   List<PdfField> _totals(
     Invoice invoice,

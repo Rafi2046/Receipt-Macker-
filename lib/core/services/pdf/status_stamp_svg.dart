@@ -21,7 +21,9 @@ abstract final class StatusStampSvg {
     (double, double) paperMm = (210, 297),
   }) {
     final text = label.trim();
+    // [StampPlacement.auto] is drawn by [inline] beside the totals instead.
     if (text.isEmpty || !placement.showsSeal) return '';
+    if (placement == StampPlacement.auto) return '';
     final r = _mm(sizeMm / 2);
     final (w, h) = paperMm;
     final at = switch (placement) {
@@ -33,6 +35,19 @@ abstract final class StatusStampSvg {
     };
     return '<div class="qb-status-stamp qb-stamp-${placement.id}" '
         'style="${at}width: ${_mm(sizeMm)}; height: ${_mm(sizeMm)};" '
+        'aria-hidden="true">${svg(text)}</div>';
+  }
+
+  /// The largest seal drawn beside the totals, so it never makes the
+  /// totals block much taller.
+  static const double inlineMaxMm = 36;
+
+  /// The seal as a flex item for the left of a `.totals-wrap` row.
+  static String inline({required String label, double sizeMm = 42}) {
+    final text = label.trim();
+    if (text.isEmpty) return '';
+    final size = _mm(sizeMm < inlineMaxMm ? sizeMm : inlineMaxMm);
+    return '<div class="qb-stamp-inline" style="width: $size; height: $size;" '
         'aria-hidden="true">${svg(text)}</div>';
   }
 
@@ -83,6 +98,8 @@ abstract final class StatusStampSvg {
 .qb-stamp-center { top: 42%; left: 50%; }
 .qb-stamp-topRight { top: 18mm; right: 8mm; left: auto; }
 .qb-stamp-bottomRight { bottom: 28mm; top: auto; right: 8mm; left: auto; }
+.qb-stamp-inline { flex: none; align-self: center; margin: 0 auto 0 6mm;
+  color: var(--brand-accent); opacity: 0.82; transform: rotate(-18deg); }
 body { position: relative; }
 ''';
 }

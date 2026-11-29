@@ -63,6 +63,15 @@ void main() {
     });
   });
 
+  test('formatForEdit hides .00 on whole amounts only', () {
+    expect(MoneyInputParser.formatForEdit(1989500, decimalDigits: 2), '19895');
+    expect(MoneyInputParser.formatForEdit(123450, decimalDigits: 2), '1234.50');
+    expect(MoneyInputParser.formatForEdit(5, decimalDigits: 2), '0.05');
+    expect(MoneyInputParser.formatForEdit(0, decimalDigits: 2), '0');
+    expect(MoneyInputParser.formatForEdit(1500, decimalDigits: 0), '1500');
+    expect(MoneyInputParser.formatForEdit(-2000, decimalDigits: 2), '-20');
+  });
+
   test('clampFraction', () {
     expect(MoneyInputParser.clampFraction('12.50', decimalDigits: 0), '12');
     expect(MoneyInputParser.clampFraction('12.505', decimalDigits: 2), '12.50');

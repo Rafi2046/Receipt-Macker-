@@ -38,7 +38,8 @@ abstract final class PdfBlocks {
       '<tbody>${PdfHtml.lineRows(doc)}</tbody></table>';
 
   static String totals(PdfDocument doc) =>
-      '<div class="totals-wrap keep"><table class="totals">'
+      '<div class="totals-wrap keep">${PdfHtml.inlineStamp(doc)}'
+      '<table class="totals">'
       '${PdfHtml.fieldRows(doc.totals)}'
       '<tr class="grand"><td>${PdfHtml.esc(doc.grandTotal.label)}</td>'
       '<td class="num">${PdfHtml.esc(doc.grandTotal.value)}</td></tr>'

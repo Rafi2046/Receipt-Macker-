@@ -41,7 +41,7 @@ class _AmountFieldState extends State<AmountField> {
     _controller = TextEditingController(
       text: initial == null
           ? ''
-          : MoneyInputParser.format(initial, decimalDigits: _decimals),
+          : MoneyInputParser.formatForEdit(initial, decimalDigits: _decimals),
     );
   }
 

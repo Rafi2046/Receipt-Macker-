@@ -33,6 +33,18 @@ abstract final class MoneyInputParser {
     return '$sign$whole.${digits.substring(split)}';
   }
 
+  /// Text to start editing [minor] with: a whole amount has no fraction
+  /// (`1989500` gives `"19895"`), any other keeps every digit (`"1234.50"`),
+  /// matching how amounts are shown elsewhere.
+  static String formatForEdit(int minor, {required int decimalDigits}) {
+    final text = format(minor, decimalDigits: decimalDigits);
+    if (decimalDigits == 0) return text;
+    final fraction = text.substring(text.length - decimalDigits);
+    return fraction == '0' * decimalDigits
+        ? text.substring(0, text.length - decimalDigits - 1)
+        : text;
+  }
+
   /// Like [format] without trailing fraction zeros: `1500` with 2 decimals
   /// gives `"15"`, `750` gives `"7.5"`. Used for percentages.
   static String formatCompact(int minor, {required int decimalDigits}) =>

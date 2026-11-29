@@ -40,7 +40,7 @@ abstract final class ModernTemplate {
 </div>
 <table class="items"><thead>${PdfHtml.columnHeads(doc)}</thead>
 <tbody>${PdfHtml.lineRows(doc)}</tbody></table>
-<div class="totals-wrap keep"><table class="totals">
+<div class="totals-wrap keep">${PdfHtml.inlineStamp(doc)}<table class="totals">
 ${PdfHtml.fieldRows(doc.totals)}
 <tr class="grand"><td>${PdfHtml.esc(doc.grandTotal.label)}</td><td class="num">${PdfHtml.esc(doc.grandTotal.value)}</td></tr>
 ${PdfHtml.fieldRows(doc.afterTotal, rowClass: 'after')}

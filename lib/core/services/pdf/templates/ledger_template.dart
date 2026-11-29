@@ -50,6 +50,7 @@ abstract final class LedgerTemplate {
   <div class="ledger-bottom-row keep">
     <div class="breakdown-box">
       ${PdfHtml.notes(doc)}
+      ${PdfHtml.inlineStamp(doc)}
     </div>
     <div class="totals-box">
       <table class="totals-table">

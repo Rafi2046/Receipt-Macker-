@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_opacity.dart';
 import '../../../../core/constants/app_radius.dart';
+import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
@@ -24,9 +25,13 @@ class HomeHeroCard extends StatelessWidget {
       snapshot.outstandingMinor,
       snapshot.currencyCode,
     );
+    // Share of this month's invoiced money already collected. Nothing
+    // invoiced yet is an empty track (not a full bar); all collected turns
+    // the bar green.
     final collectionProgress = snapshot.invoicedMinor > 0
         ? (snapshot.receivedMinor / snapshot.invoicedMinor).clamp(0.0, 1.0)
-        : (snapshot.outstandingMinor == 0 ? 1.0 : 0.0);
+        : 0.0;
+    final collectedAll = collectionProgress >= 1;
 
     // Always a dark financial panel so light theme isn't a coral flood.
     final panel = colors.panel;
@@ -65,7 +70,7 @@ class HomeHeroCard extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xxs),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
@@ -90,9 +95,9 @@ class HomeHeroCard extends StatelessWidget {
               borderRadius: AppRadius.chip,
               child: LinearProgressIndicator(
                 value: collectionProgress,
-                minHeight: 4,
+                minHeight: AppSizes.progressBar,
                 backgroundColor: onPanel.withValues(alpha: 0.12),
-                color: colors.primary,
+                color: collectedAll ? colors.success : colors.primary,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),

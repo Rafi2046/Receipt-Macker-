@@ -7,13 +7,18 @@ enum StampPlacement {
   bottomRight,
 
   /// Wherever the user put it in Customize (see `PdfDocument.stampX`).
-  custom;
+  custom,
+
+  /// Beside the totals, inside the page layout, so it never covers the
+  /// items however long the invoice is. Used until the user drags the seal.
+  auto;
 
   static StampPlacement fromId(String? id) => switch (id) {
     'none' => StampPlacement.none,
     'topRight' => StampPlacement.topRight,
     'bottomRight' => StampPlacement.bottomRight,
     'custom' => StampPlacement.custom,
+    'auto' => StampPlacement.auto,
     _ => StampPlacement.center,
   };
 

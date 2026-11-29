@@ -111,6 +111,9 @@ class PdfStyle {
   final Set<PdfPart> hidden;
 
   /// The seal's centre as a fraction of the paper (0–1), on page 1.
+  /// True until the user drags the seal somewhere (Reset puts it back).
+  bool get stampAtDefault => stampX == defaultStampX && stampY == defaultStampY;
+
   final double stampX;
   final double stampY;
   final PdfStampSize stampSize;

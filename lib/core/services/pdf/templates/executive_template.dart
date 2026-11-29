@@ -53,7 +53,7 @@ abstract final class ExecutiveTemplate {
   <thead>${PdfHtml.columnHeads(doc)}</thead>
   <tbody>${PdfHtml.lineRows(doc)}</tbody>
 </table>
-<div class="totals-wrap keep">
+<div class="totals-wrap keep">${PdfHtml.inlineStamp(doc)}
   <table class="totals">
     ${PdfHtml.fieldRows(doc.totals)}
     <tr class="grand">

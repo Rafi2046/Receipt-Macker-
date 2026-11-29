@@ -96,8 +96,13 @@ class _HomeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.textScalerOf(context).scale(AppSizes.topBarHeight),
+    // A minimum, not a fixed height: Bangla glyphs are taller than Latin,
+    // so at large font sizes the greeting and name need a little more room.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.textScalerOf(context)
+            .scale(AppSizes.topBarHeight),
+      ),
       child: Row(
         children: [
           Expanded(

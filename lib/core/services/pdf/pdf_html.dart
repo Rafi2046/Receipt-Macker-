@@ -6,6 +6,7 @@ import 'models/pdf_field.dart';
 import 'models/pdf_party.dart';
 import 'pdf_page_size.dart';
 import 'pdf_palette.dart';
+import 'stamp_placement.dart';
 import 'status_stamp_svg.dart';
 
 /// HTML and CSS pieces shared by the templates. Everything the user typed
@@ -91,6 +92,14 @@ tr, .keep { break-inside: avoid; page-break-inside: avoid; }
 .signature { max-height: 16mm; max-width: 50mm; object-fit: contain; }
 .notes { flex: 1; max-width: 120mm; }
 $stampCss''';
+  }
+
+  /// The status seal beside the totals when it is placed automatically;
+  /// empty otherwise. Templates put it first inside `.totals-wrap`.
+  static String inlineStamp(PdfDocument doc) {
+    final label = doc.stamp;
+    if (label == null || doc.stampPlacement != StampPlacement.auto) return '';
+    return StatusStampSvg.inline(label: label, sizeMm: doc.stampSizeMm);
   }
 
   /// "Page 1 of 2" as a CSS `content` value, with Bangla digits in Bangla.
