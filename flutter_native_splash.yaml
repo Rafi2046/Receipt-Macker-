@@ -8,8 +8,8 @@ flutter_native_splash:
   android_12:
     image: assets/branding/generated/splash_android12_1152.png
     image_dark: assets/branding/generated/splash_android12_1152.png
-    icon_background_color: "#FF5738"
-    icon_background_color_dark: "#FF5738"
+    icon_background_color: "#D43D1C"
+    icon_background_color_dark: "#D43D1C"
     color: "#F7F8FA"
     color_dark: "#121316"
   ios: false

@@ -14,8 +14,8 @@
 | Package id | `com.rafi.quickbill` (permanent once published) |
 | Developer / publisher | IRR Dev Labs |
 | Support email | irrdevlabs.support@gmail.com |
-| Brand colors | Bottle green & gold (decided M0). Light: primary `#006A4E`, secondary `#E0A100`. Dark: primary `#3DDC97`, secondary `#F5C542`. Source of truth: `app/theme/app_colors.dart` |
-| Logo / app icon | Concept A, receipt with a lightning bolt (owner pick). Source SVGs in `assets/branding/`; regenerate icons and splash with `scripts/branding.sh` |
+| Brand colors | Coral (owner, Nov 2026; replaced the M0 bottle green & gold). Light: primary `#D43D1C`, secondary `#2563EB`. Dark: primary `#DC4A2C`, secondary `#7AA7F7`. Source of truth: `app/theme/app_colors.dart` |
+| Logo / app icon | Concept A, receipt with a lightning bolt (owner pick), white receipt and coral bolt on coral `#D43D1C`. Source SVGs in `assets/branding/`; regenerate icons and splash with `scripts/branding.sh` |
 | Languages | English + Bangla (from day one) |
 | Default currency | BDT (৳), user can change; every currency supported |
 
