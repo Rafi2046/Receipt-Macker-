@@ -5,7 +5,8 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 
 /// Decorative "অ A" in a soft circle: Bangla and English side by side.
-/// Hidden from screen readers; the cards below carry the meaning.
+/// Hidden from screen readers and fixed in size (it ignores the system font
+/// scale), since the cards below carry the meaning.
 class LanguageMark extends StatelessWidget {
   const LanguageMark({super.key});
 
@@ -20,26 +21,28 @@ class LanguageMark extends StatelessWidget {
       height: 1,
     );
     return ExcludeSemantics(
-      child: Container(
-        width: AppSizes.languageMark,
-        height: AppSizes.languageMark,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: c.primary.withValues(alpha: 0.06),
-          border: Border.all(color: c.primary.withValues(alpha: 0.12)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_bangla, style: glyph?.copyWith(color: c.primary)),
-            Container(
-              width: AppSizes.borderWidth,
-              height: AppSizes.languageGlyph,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              color: c.border,
-            ),
-            Text(_latin, style: glyph?.copyWith(color: c.textPrimary)),
-          ],
+      child: MediaQuery.withNoTextScaling(
+        child: Container(
+          width: AppSizes.languageMark,
+          height: AppSizes.languageMark,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: c.primary.withValues(alpha: 0.06),
+            border: Border.all(color: c.primary.withValues(alpha: 0.12)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(_bangla, style: glyph?.copyWith(color: c.primary)),
+              Container(
+                width: AppSizes.borderWidth,
+                height: AppSizes.languageGlyph,
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                color: c.border,
+              ),
+              Text(_latin, style: glyph?.copyWith(color: c.textPrimary)),
+            ],
+          ),
         ),
       ),
     );
