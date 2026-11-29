@@ -59,6 +59,13 @@ class SettingsDebugGroup extends ConsumerWidget {
               .read(sampleDataViewModelProvider.notifier)
               .addSampleInvoices(),
         ),
+        AppButton(
+          label: 'Add showcase data',
+          variant: AppButtonVariant.secondary,
+          isLoading: ref.watch(sampleDataViewModelProvider),
+          onPressed: () =>
+              ref.read(sampleDataViewModelProvider.notifier).addShowcaseData(),
+        ),
       ],
     );
   }
