@@ -21,6 +21,7 @@ class InvoicePreviewPanel extends StatelessWidget {
     required this.detail,
     required this.ready,
     required this.onSend,
+    required this.onShareImage,
     required this.onDownload,
     required this.onPrint,
     required this.onEdit,
@@ -36,6 +37,9 @@ class InvoicePreviewPanel extends StatelessWidget {
   /// The PDF is made, so it can be sent, saved or printed.
   final bool ready;
   final VoidCallback onSend;
+
+  /// Sends the pages as pictures instead of a PDF.
+  final VoidCallback onShareImage;
   final VoidCallback onDownload;
   final VoidCallback onPrint;
   final VoidCallback onEdit;
@@ -141,6 +145,11 @@ class InvoicePreviewPanel extends StatelessWidget {
                     icon: AppIcons.print,
                     label: l10n.previewPrint,
                     onTap: ready ? onPrint : null,
+                  ),
+                  _Action(
+                    icon: AppIcons.shareImage,
+                    label: l10n.previewShareImage,
+                    onTap: ready ? onShareImage : null,
                   ),
                   _Action(icon: AppIcons.edit, label: l10n.edit, onTap: onEdit),
                   _Action(

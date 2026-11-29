@@ -30,18 +30,34 @@ class InvoicePdfView extends ConsumerWidget {
   InvoicePdfViewModelProvider get _provider =>
       invoicePdfViewModelProvider(invoiceId);
 
-  Future<void> _share(BuildContext context, WidgetRef ref) async {
+  /// Sends the PDF ([asImage] false) or one picture per page. Asks first
+  /// when the invoice has no client, then offers "Mark as sent" for drafts.
+  Future<void> _share(
+    BuildContext context,
+    WidgetRef ref, {
+    bool asImage = false,
+  }) async {
     final l10n = context.l10n;
-    final number = ref
+    final invoice = ref
         .read(invoiceDetailViewModelProvider(invoiceId))
         .value
-        ?.invoice
-        .number;
+        ?.invoice;
+    final hasClient = invoice?.billTo?.name.trim().isNotEmpty ?? false;
+    if (invoice != null && !hasClient) {
+      final send = await ConfirmDialog.show(
+        context,
+        title: l10n.noClientSendTitle,
+        message: l10n.noClientSendMessage,
+        confirmLabel: l10n.sendAnyway,
+      );
+      if (!send || !context.mounted) return;
+    }
     final business = ref.read(currentBusinessProfileProvider).value?.name;
+    final subject = l10n.shareSubject(invoice?.number ?? '', business ?? '');
     final vm = ref.read(_provider.notifier);
-    final offerMarkSent = await vm.share(
-      subject: l10n.shareSubject(number ?? '', business ?? ''),
-    );
+    final offerMarkSent = asImage
+        ? await vm.shareImages(subject: subject)
+        : await vm.share(subject: subject);
     if (!offerMarkSent || !context.mounted) return;
     AppSnackbar.show(
       context,
@@ -162,6 +178,7 @@ class InvoicePdfView extends ConsumerWidget {
         detail: detail,
         ready: ready,
         onSend: () => _share(context, ref),
+        onShareImage: () => _share(context, ref, asImage: true),
         onDownload: () => _save(context, ref),
         onPrint: ref.read(_provider.notifier).print,
         onEdit: () => _edit(context, ref),

@@ -8,6 +8,7 @@ import '../../../../core/services/ads/ad_providers.dart';
 import '../../../../core/services/clock.dart';
 import '../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
+import '../../../../core/services/pdf/pdf_image_service.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
 import '../../../../core/services/pdf/pdf_template.dart';
 import '../../../../core/services/pdf/stamp_placement.dart';
@@ -16,13 +17,11 @@ import '../../../../core/services/purchases/purchase_providers.dart';
 import '../../../../core/services/purchases/template_choice.dart';
 import '../../../../core/services/service_providers.dart';
 import '../../../../core/services/telemetry/analytics_service.dart';
-import '../../../../core/utils/calendar_date.dart';
-import '../../../../core/utils/id_generator.dart';
 import '../../../payments/payments.dart';
-import '../../domain/logic/invoice_calculator.dart';
 import '../../domain/models/invoice_stage.dart';
 import '../../providers.dart';
 import 'invoice_pdf_state.dart';
+import 'invoice_quick_payments.dart';
 
 part 'invoice_pdf_view_model.g.dart';
 
@@ -160,50 +159,28 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
     await render();
   }
 
+  InvoiceQuickPayments get _quick => InvoiceQuickPayments(
+    ref.read(invoiceRepositoryProvider),
+    ref.read(paymentRepositoryProvider),
+    ref.read(clockProvider),
+  );
+
   /// Records a cash payment for the whole balance, then redraws (the PDF
   /// shows Paid). Does nothing when nothing is owed.
-  Future<Result<void>> markPaid() async {
-    final found = await ref.read(invoiceRepositoryProvider).find(invoiceId);
-    final invoice = found.valueOrNull;
-    if (invoice == null) return const Err(NotFoundFailure());
-    final due = InvoiceCalculator.calculate(
-      invoice,
-      paidMinor: invoice.paidMinor,
-    ).balance;
-    if (due <= 0) return const Ok(null);
-    final now = ref.read(clockProvider)();
-    final paid = await ref
-        .read(paymentRepositoryProvider)
-        .save(
-          Payment(
-            id: IdGenerator.next(),
-            invoiceId: invoice.id,
-            amountMinor: due,
-            paidOn: CalendarDate.fromLocal(now),
-            method: PaymentMethod.cash,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-    if (paid case Err(:final failure)) return Err(failure);
-    if (ref.mounted) await render();
-    return const Ok(null);
-  }
+  Future<Result<void>> markPaid() => _redrawAfter(_quick.payInFull(invoiceId));
 
   /// The payments recorded on this invoice (for "Mark as unpaid").
-  Future<List<Payment>> payments() =>
-      ref.read(paymentRepositoryProvider).watchForInvoice(invoiceId).first;
+  Future<List<Payment>> payments() => _quick.of(invoiceId);
 
   /// Undoes "paid": removes every recorded payment, then redraws (the PDF
   /// shows Unpaid again).
-  Future<Result<void>> markUnpaid() async {
-    final repo = ref.read(paymentRepositoryProvider);
-    for (final payment in await payments()) {
-      final removed = await repo.delete(payment.id);
-      if (removed case Err(:final failure)) return Err(failure);
-    }
-    if (ref.mounted) await render();
-    return const Ok(null);
+  Future<Result<void>> markUnpaid() =>
+      _redrawAfter(_quick.removeAll(invoiceId));
+
+  Future<Result<void>> _redrawAfter(Future<Result<void>> action) async {
+    final result = await action;
+    if (result.isOk && ref.mounted) await render();
+    return result;
   }
 
   /// Opens the share sheet. Returns true when the invoice is still a draft
@@ -214,6 +191,23 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
         .shareFile(pdf.path, mimeType: RenderedPdf.mimeType, subject: subject);
     if (!shared) return false;
     await _countExport();
+    final invoice = await ref.read(invoiceRepositoryProvider).find(invoiceId);
+    return invoice.valueOrNull?.stage == InvoiceStage.draft;
+  });
+
+  /// Shares the PDF as pictures (one per page, empty band trimmed), which
+  /// chat apps show right in the conversation. Same return as [share].
+  Future<bool> shareImages({required String subject}) => _act((pdf) async {
+    final paths = await ref.read(pdfImageServiceProvider).writePages(pdf);
+    final shared = await ref
+        .read(shareServiceProvider)
+        .shareFiles(
+          paths,
+          mimeType: PdfImageService.mimeType,
+          subject: subject,
+        );
+    if (!shared) return false;
+    await _countExport(format: 'image');
     final invoice = await ref.read(invoiceRepositoryProvider).find(invoiceId);
     return invoice.valueOrNull?.stage == InvoiceStage.draft;
   });
@@ -271,10 +265,10 @@ class InvoicePdfViewModel extends _$InvoicePdfViewModel {
   bool get _showBranding =>
       FreePlan.showPdfFooter(isPro: ref.read(proStatusProvider));
 
-  Future<void> _countExport() async {
+  Future<void> _countExport({String format = 'pdf'}) async {
     await ref
         .read(analyticsServiceProvider)
-        .logInvoiceExported(templateName: state.template.id, format: 'pdf');
+        .logInvoiceExported(templateName: state.template.id, format: format);
     await ref.read(exportAdGateProvider).afterSuccessfulExport();
   }
 

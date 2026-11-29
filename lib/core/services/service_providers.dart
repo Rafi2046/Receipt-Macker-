@@ -10,6 +10,7 @@ import 'image_picker_service.dart';
 import 'image_storage_service.dart';
 import 'pdf/html_pdf_converter.dart';
 import 'pdf/pdf_fonts.dart';
+import 'pdf/pdf_image_service.dart';
 import 'pdf/pdf_print_service.dart';
 import 'pdf/pdf_raster_service.dart';
 import 'preferences/app_preferences.dart';
@@ -43,6 +44,9 @@ PdfFonts pdfFonts(Ref ref) => PdfFonts();
 
 @Riverpod(keepAlive: true)
 PdfRasterService pdfRasterService(Ref ref) => PdfRasterService();
+
+@Riverpod(keepAlive: true)
+PdfImageService pdfImageService(Ref ref) => PdfImageService();
 
 @Riverpod(keepAlive: true)
 PdfPrintService pdfPrintService(Ref ref) => PdfPrintService();

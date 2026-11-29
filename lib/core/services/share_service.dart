@@ -10,10 +10,18 @@ class ShareService {
     required String mimeType,
     String? subject,
     String? text,
+  }) => shareFiles([path], mimeType: mimeType, subject: subject, text: text);
+
+  /// Shares several files of one type together, e.g. one picture per page.
+  Future<bool> shareFiles(
+    List<String> paths, {
+    required String mimeType,
+    String? subject,
+    String? text,
   }) async {
     final result = await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(path, mimeType: mimeType)],
+        files: [for (final p in paths) XFile(p, mimeType: mimeType)],
         subject: subject,
         text: text,
       ),

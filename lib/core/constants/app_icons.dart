@@ -119,6 +119,9 @@ abstract final class AppIcons {
 
   // Invoice preview and Customize.
   static const IconData send = LucideIcons.send;
+
+  /// Share a document as a picture (chat apps show it inline).
+  static const IconData shareImage = LucideIcons.image;
   static const IconData fontSize = LucideIcons.aLargeSmall;
   static const IconData options = LucideIcons.toggleRight;
   static const IconData logo = LucideIcons.image;
