@@ -69,4 +69,11 @@ abstract final class AppSizes {
   /// Widest an extended floating button's label may get, as a share of
   /// the screen width.
   static const double fabLabelMaxWidthFactor = 0.6;
+
+  /// Onboarding tour: the most of the page height the text may take (it
+  /// scrolls past that with very large fonts; the artwork fills the rest),
+  /// the soft fade under the artwork, and one segment of the progress line.
+  static const double tourTextMaxFraction = 0.45;
+  static const double tourImageFade = 120;
+  static const double tourProgressSegment = 24;
 }
