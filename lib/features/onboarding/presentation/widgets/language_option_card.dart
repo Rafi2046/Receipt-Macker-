@@ -7,7 +7,8 @@ import '../../../../core/constants/app_radius.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 
-/// Large selectable card for one UI language.
+/// Slim selectable row for one UI language: hairline border, and when
+/// selected an accent border and a small check (no fill, no shadow).
 class LanguageOptionCard extends StatelessWidget {
   const LanguageOptionCard({
     required this.label,
@@ -18,6 +19,8 @@ class LanguageOptionCard extends StatelessWidget {
   });
 
   final String label;
+
+  /// Small preview under the label, e.g. a sample amount in that language.
   final String? subtitle;
   final bool selected;
   final VoidCallback onTap;
@@ -25,11 +28,6 @@ class LanguageOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    final fill = selected ? c.primary : c.surfaceAlt;
-    final ink = selected ? c.onPrimary : c.textPrimary;
-    final muted = selected
-        ? c.onPrimary.withValues(alpha: 0.85)
-        : c.textSecondary;
     return Semantics(
       selected: selected,
       button: true,
@@ -37,28 +35,19 @@ class LanguageOptionCard extends StatelessWidget {
         duration: AppDurations.fast,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: fill,
-          borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+          color: c.surface,
+          borderRadius: AppRadius.card,
           border: Border.all(
             color: selected ? c.primary : c.border,
             width: selected
                 ? AppSizes.selectedBorderWidth
                 : AppSizes.borderWidth,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: c.primary.withValues(alpha: 0.28),
-                    blurRadius: AppSpacing.lg,
-                    offset: const Offset(0, AppSpacing.xs),
-                  ),
-                ]
-              : null,
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: const BorderRadius.all(Radius.circular(AppRadius.lg)),
+            borderRadius: AppRadius.card,
             onTap: onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -66,8 +55,8 @@ class LanguageOptionCard extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.lg,
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
                 ),
                 child: Row(
                   children: [
@@ -75,46 +64,25 @@ class LanguageOptionCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
+                        spacing: AppSpacing.xxs,
                         children: [
                           Text(
                             label,
-                            style: context.textStyles.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: ink,
+                            style: context.textStyles.titleMedium?.copyWith(
+                              color: c.textPrimary,
                             ),
                           ),
-                          if (subtitle case final sub?
-                              when sub.trim().isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xs),
+                          if (subtitle case final sub?)
                             Text(
                               sub,
-                              style: context.textStyles.bodyMedium?.copyWith(
-                                color: muted,
+                              style: context.textStyles.bodySmall?.copyWith(
+                                color: c.textSecondary,
                               ),
                             ),
-                          ],
                         ],
                       ),
                     ),
-                    AnimatedContainer(
-                      duration: AppDurations.fast,
-                      width: AppSizes.iconMd,
-                      height: AppSizes.iconMd,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: selected
-                            ? c.onPrimary.withValues(alpha: 0.2)
-                            : null,
-                        border: selected ? null : Border.all(color: c.border),
-                      ),
-                      child: selected
-                          ? Icon(
-                              AppIcons.check,
-                              size: AppSizes.iconSm,
-                              color: c.onPrimary,
-                            )
-                          : null,
-                    ),
+                    _Radio(selected: selected),
                   ],
                 ),
               ),
@@ -122,6 +90,30 @@ class LanguageOptionCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Radio extends StatelessWidget {
+  const _Radio({required this.selected});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.appColors;
+    return AnimatedContainer(
+      duration: AppDurations.fast,
+      width: AppSizes.iconRow,
+      height: AppSizes.iconRow,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? c.primary : null,
+        border: selected ? null : Border.all(color: c.border),
+      ),
+      child: selected
+          ? Icon(AppIcons.check, size: AppSizes.iconSm, color: c.onPrimary)
+          : null,
     );
   }
 }

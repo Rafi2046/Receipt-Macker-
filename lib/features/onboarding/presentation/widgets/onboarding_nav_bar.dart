@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../view_models/onboarding_state.dart';
 
-/// Full-width Continue inside the white sheet.
+/// Back (quiet, after step 1) and the main action on one line.
 class OnboardingNavBar extends StatelessWidget {
   const OnboardingNavBar({
     required this.state,
@@ -28,7 +27,6 @@ class OnboardingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final busy = state.isFinishing;
     final skipLast = state.isLast && !hasImages;
     return SafeArea(
@@ -38,38 +36,31 @@ class OnboardingNavBar extends StatelessWidget {
           AppSpacing.xl,
           AppSpacing.md,
           AppSpacing.xl,
-          AppSpacing.xl,
+          AppSpacing.lg,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
           children: [
-            if (!state.isFirst)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: busy ? null : onBack,
-                  child: Text(
-                    l10n.back,
-                    style: context.textStyles.titleSmall?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+            if (!state.isFirst) ...[
+              AppButton(
+                label: l10n.back,
+                variant: AppButtonVariant.text,
+                onPressed: busy ? null : onBack,
               ),
-            AppButton(
-              label: state.isLast
-                  ? (skipLast ? l10n.skipForNow : l10n.finishSetup)
-                  : l10n.next,
-              icon: state.isLast && !skipLast
-                  ? AppIcons.check
-                  : AppIcons.forward,
-              expand: true,
-              isLoading: busy,
-              variant: skipLast
-                  ? AppButtonVariant.secondary
-                  : AppButtonVariant.primary,
-              onPressed: onNext,
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            Expanded(
+              child: AppButton(
+                label: state.isLast
+                    ? (skipLast ? l10n.skipForNow : l10n.finishSetup)
+                    : l10n.next,
+                icon: state.isLast && !skipLast ? AppIcons.check : null,
+                expand: true,
+                isLoading: busy,
+                variant: skipLast
+                    ? AppButtonVariant.secondary
+                    : AppButtonVariant.primary,
+                onPressed: onNext,
+              ),
             ),
           ],
         ),

@@ -6,7 +6,7 @@ import '../../../../core/widgets/inputs/currency_picker_field.dart';
 import '../../../business_profile/business_profile.dart';
 
 /// Step 2: business name (required), contact details and default currency.
-/// Title sits in the coral hero; this sheet is only the fields.
+/// The title sits above, in the frame.
 class DetailsStep extends StatelessWidget {
   const DetailsStep({
     required this.form,
@@ -25,7 +25,7 @@ class DetailsStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.xxl,
+        AppSpacing.sm,
         AppSpacing.xl,
         AppSpacing.lg,
       ),

@@ -1,123 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_images.dart';
-import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../settings/domain/models/app_language.dart';
 import '../../../settings/presentation/view_models/app_settings_view_model.dart';
+import 'language_mark.dart';
 import 'language_option_card.dart';
+import 'step_intro.dart';
 
-/// Language picker inside the surface sheet. Brand pitch lives in the hero.
+/// Step 1: a "অ A" mark fills the open space and the two languages sit
+/// near the thumb, each previewing how money will look in it.
 class WelcomeStep extends ConsumerWidget {
   const WelcomeStep({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final language = ref.watch(
       appSettingsViewModelProvider.select((s) => s.language),
     );
     final settings = ref.read(appSettingsViewModelProvider.notifier);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.xxl,
-        AppSpacing.xl,
-        AppSpacing.lg,
-      ),
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.onboardingChooseLanguage,
-            style: context.textStyles.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
-              letterSpacing: -0.2,
+    return CustomScrollView(
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              0,
+              AppSpacing.xl,
+              AppSpacing.sm,
+            ),
+            child: Column(
+              children: [
+                const Expanded(child: Center(child: LanguageMark())),
+                const SizedBox(height: AppSpacing.xl),
+                LanguageOptionCard(
+                  label: l10n.languageBangla,
+                  subtitle: _preview(AppLanguage.bn),
+                  selected: language == AppLanguage.bn,
+                  onTap: () => settings.setLanguage(AppLanguage.bn),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                LanguageOptionCard(
+                  label: l10n.languageEnglish,
+                  subtitle: _preview(AppLanguage.en),
+                  selected: language == AppLanguage.en,
+                  onTap: () => settings.setLanguage(AppLanguage.en),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.onboardingWelcomeBody,
-          style: context.textStyles.bodyLarge?.copyWith(
-            color: colors.textSecondary,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xxl),
-        LanguageOptionCard(
-          label: l10n.languageBangla,
-          selected: language == AppLanguage.bn,
-          onTap: () => settings.setLanguage(AppLanguage.bn),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        LanguageOptionCard(
-          label: l10n.languageEnglish,
-          selected: language == AppLanguage.en,
-          onTap: () => settings.setLanguage(AppLanguage.en),
         ),
       ],
     );
   }
+
+  static String _preview(AppLanguage language) => AppFormatters(language.code)
+      .currency(
+        AppConstants.languagePreviewMinor,
+        AppConstants.defaultCurrencyCode,
+      );
 }
 
-/// Brand mark + pitch on the coral field above the sheet.
+/// "Choose your language" and the offline / sharing pitch.
 class WelcomeHero extends StatelessWidget {
   const WelcomeHero({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.md),
-              child: Image.asset(
-                AppImages.logo,
-                width: AppSizes.iconXl,
-                height: AppSizes.iconXl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Icon(
-                  AppIcons.invoice,
-                  size: AppSizes.iconXl,
-                  color: colors.onPrimary,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                l10n.appTitle,
-                style: context.textStyles.headlineSmall?.copyWith(
-                  color: colors.onPrimary,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          l10n.onboardingWelcomeTitle,
-          style: context.textStyles.headlineMedium?.copyWith(
-            color: colors.onPrimary,
-            fontWeight: FontWeight.w700,
-            height: 1.15,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ],
+    return StepIntro(
+      title: l10n.onboardingChooseLanguage,
+      body: l10n.onboardingWelcomeBody,
     );
   }
 }

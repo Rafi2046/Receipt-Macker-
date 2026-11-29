@@ -59,11 +59,11 @@ class OnboardingView extends ConsumerWidget {
           ),
           hero: switch (state.step) {
             OnboardingStep.welcome => const WelcomeHero(),
-            OnboardingStep.details => _CoralTitle(
+            OnboardingStep.details => StepIntro(
               title: l10n.onboardingDetailsTitle,
               body: l10n.onboardingDetailsBody,
             ),
-            OnboardingStep.branding => _CoralTitle(
+            OnboardingStep.branding => StepIntro(
               title: l10n.onboardingBrandingTitle,
               body: l10n.onboardingBrandingBody,
             ),
@@ -93,18 +93,6 @@ class OnboardingView extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-class _CoralTitle extends StatelessWidget {
-  const _CoralTitle({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return StepIntro(title: title, body: body, onCoral: true);
   }
 }
 

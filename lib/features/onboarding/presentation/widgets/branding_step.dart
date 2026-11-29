@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../business_profile/business_profile.dart';
 
-/// Step 3: optional logo and signature. Title is in the coral hero.
+/// Step 3: optional logo and signature. The title sits above, in the frame.
 class BrandingStep extends StatelessWidget {
   const BrandingStep({required this.form, super.key});
 
@@ -14,7 +14,7 @@ class BrandingStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.xxl,
+        AppSpacing.sm,
         AppSpacing.xl,
         AppSpacing.lg,
       ),

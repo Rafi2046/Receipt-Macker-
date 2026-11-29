@@ -44,7 +44,7 @@ abstract final class AppSizes {
   /// the pad's bottom edge.
   static const double signatureTool = 36;
   static const double signatureBaseline = 48;
-  static const double languageCardHeight = 72;
+  static const double languageCardHeight = 60;
   static const double swatch = 56;
   static const double accentDot = 32;
   static const double accentDotBadge = 14;
@@ -76,4 +76,11 @@ abstract final class AppSizes {
   static const double tourTextMaxFraction = 0.45;
   static const double tourImageFade = 120;
   static const double tourProgressSegment = 24;
+
+  /// Onboarding language step: the "অ A" mark (circle and glyph size).
+  static const double languageMark = 168;
+  static const double languageGlyph = 56;
+
+  /// Onboarding setup: the most of the page the step title may take.
+  static const double setupTitleMaxFraction = 0.35;
 }

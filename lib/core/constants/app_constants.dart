@@ -18,6 +18,10 @@ abstract final class AppConstants {
   static const String databaseFileName = 'app.sqlite';
 
   static const String defaultCurrencyCode = 'BDT';
+
+  /// Sample amount (minor units) shown on the language cards in onboarding
+  /// so people see how money will look: ৳26,500 / ৳২৬,৫০০.
+  static const int languagePreviewMinor = 2650000;
   static const String defaultInvoicePrefix = 'INV-';
   static const int invoiceNumberPadding = 4;
   static const String defaultReceiptPrefix = 'RCPT-';
