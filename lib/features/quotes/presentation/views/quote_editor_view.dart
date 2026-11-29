@@ -117,20 +117,13 @@ class QuoteEditorView extends ConsumerWidget {
         title: quoteId == null ? l10n.quoteNewTitle : l10n.quoteEditTitle,
         variant: AppBarVariant.editor,
         body: async.when(
-          data: (form) => Column(
-            children: [
-              Expanded(
-                child: QuoteEditorForm(quoteId: quoteId, form: form),
-              ),
-              if (!form.isNew)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.pagePadding,
-                    0,
-                    AppSpacing.pagePadding,
-                    AppSpacing.sm,
-                  ),
-                  child: AppButton(
+          data: (form) => QuoteEditorForm(
+            quoteId: quoteId,
+            form: form,
+            // In the page, not pinned over it, so it never covers a card.
+            footer: form.isNew
+                ? null
+                : AppButton(
                     label: form.draft.convertedInvoiceId == null
                         ? l10n.quoteConvertToInvoice
                         : l10n.quoteOpenInvoice,
@@ -140,8 +133,6 @@ class QuoteEditorView extends ConsumerWidget {
                     isLoading: form.isConverting,
                     onPressed: () => _convert(context, ref),
                   ),
-                ),
-            ],
           ),
           loading: () => const FormSkeleton(),
           error: (e, _) =>

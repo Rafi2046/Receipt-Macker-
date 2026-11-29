@@ -81,9 +81,12 @@ class _BodyState extends ConsumerState<_Body> {
     final colors = context.appColors;
     final state = ref.watch(appSettingsViewModelProvider);
     final format = AppFormatters(Localizations.localeOf(context).languageCode);
-    final help = l10n.settingsNumberingHelp(
-      format.integer(state.highestInvoiceSequence),
-    );
+    // With no invoices yet there is no lower limit to explain.
+    final help = state.highestInvoiceSequence > 0
+        ? l10n.settingsNumberingHelp(
+            format.integer(state.highestInvoiceSequence),
+          )
+        : l10n.settingsNumberingHelpFirst;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.pagePadding,

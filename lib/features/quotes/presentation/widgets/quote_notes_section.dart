@@ -7,10 +7,22 @@ import '../../domain/models/quote.dart';
 import '../view_models/quote_editor_view_model.dart';
 
 class QuoteNotesSection extends StatelessWidget {
-  const QuoteNotesSection({required this.draft, required this.vm, super.key});
+  const QuoteNotesSection({
+    required this.draft,
+    required this.vm,
+    this.showNotes = true,
+    this.showPayment = true,
+    super.key,
+  });
 
   final Quote draft;
   final QuoteEditorViewModel vm;
+
+  /// Notes and terms (the "Terms & notes" sheet).
+  final bool showNotes;
+
+  /// Payment instructions (the "Payment method" sheet).
+  final bool showPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -19,30 +31,33 @@ class QuoteNotesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        AppTextField(
-          label: l10n.fieldNotes,
-          initialValue: draft.notes,
-          maxLines: 3,
-          keyboardType: TextInputType.multiline,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: vm.setNotes,
-        ),
-        AppTextField(
-          label: l10n.fieldTerms,
-          initialValue: draft.terms,
-          maxLines: 3,
-          keyboardType: TextInputType.multiline,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: vm.setTerms,
-        ),
-        AppTextField(
-          label: l10n.fieldPaymentInstructions,
-          initialValue: draft.paymentInstructions,
-          maxLines: 3,
-          keyboardType: TextInputType.multiline,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: vm.setPaymentInstructions,
-        ),
+        if (showNotes) ...[
+          AppTextField(
+            label: l10n.fieldNotes,
+            initialValue: draft.notes,
+            maxLines: 3,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: vm.setNotes,
+          ),
+          AppTextField(
+            label: l10n.fieldTerms,
+            initialValue: draft.terms,
+            maxLines: 3,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: vm.setTerms,
+          ),
+        ],
+        if (showPayment)
+          AppTextField(
+            label: l10n.fieldPaymentInstructions,
+            initialValue: draft.paymentInstructions,
+            maxLines: 3,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: vm.setPaymentInstructions,
+          ),
       ],
     );
   }

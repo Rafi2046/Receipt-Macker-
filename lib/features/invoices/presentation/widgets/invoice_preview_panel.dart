@@ -6,8 +6,7 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/buttons/app_button.dart';
-import '../../../../core/widgets/display/amount_text.dart';
+import '../../../../core/widgets/pdf/document_preview_panel.dart';
 import '../../domain/models/invoice_stage.dart';
 import '../../domain/models/invoice_status.dart';
 import '../view_models/invoice_detail_state.dart';
@@ -51,118 +50,51 @@ class InvoicePreviewPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final d = detail;
     final format = AppFormatters(Localizations.localeOf(context).languageCode);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.xxl),
+    return DocumentPreviewPanel(
+      headline: d == null
+          ? null
+          : l10n.previewDueOn(format.calendarDate(d.invoice.dueDate)),
+      trailing: d == null
+          ? null
+          : _StatusMenu(
+              detail: d,
+              onMarkPaid: onMarkPaid,
+              onMarkUnpaid: onMarkUnpaid,
+              onStage: onStage,
+            ),
+      amountMinor: d == null
+          ? null
+          : (d.totals.balance > 0 ? d.totals.balance : d.totals.total),
+      currencyCode: d?.invoice.currencyCode,
+      party: d == null ? null : (d.invoice.billTo?.name ?? l10n.noClient),
+      sendLabel: l10n.previewSendInvoice,
+      ready: ready,
+      onSave: onDownload,
+      onSend: onSend,
+      actions: [
+        DocumentPreviewAction(
+          icon: AppIcons.print,
+          label: l10n.previewPrint,
+          onTap: ready ? onPrint : null,
         ),
-        border: Border(top: BorderSide(color: colors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pagePadding,
-            AppSpacing.lg,
-            AppSpacing.pagePadding,
-            AppSpacing.sm,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              if (d != null) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.previewDueOn(
-                          format.calendarDate(d.invoice.dueDate),
-                        ),
-                        style: context.textStyles.bodySmall?.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    _StatusMenu(
-                      detail: d,
-                      onMarkPaid: onMarkPaid,
-                      onMarkUnpaid: onMarkUnpaid,
-                      onStage: onStage,
-                    ),
-                  ],
-                ),
-                AmountText(
-                  minor: d.totals.balance > 0
-                      ? d.totals.balance
-                      : d.totals.total,
-                  currencyCode: d.invoice.currencyCode,
-                  size: AmountTextSize.lg,
-                ),
-                Text(
-                  d.invoice.billTo?.name ?? l10n.noClient,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textStyles.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  // Keep a copy on this phone (Downloads or any folder).
-                  Expanded(
-                    flex: 2,
-                    child: AppButton(
-                      label: l10n.previewSavePdf,
-                      icon: AppIcons.download,
-                      variant: AppButtonVariant.tonal,
-                      expand: true,
-                      onPressed: ready ? onDownload : null,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: AppButton(
-                      label: l10n.previewSendInvoice,
-                      icon: AppIcons.send,
-                      expand: true,
-                      onPressed: ready ? onSend : null,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  _Action(
-                    icon: AppIcons.print,
-                    label: l10n.previewPrint,
-                    onTap: ready ? onPrint : null,
-                  ),
-                  _Action(
-                    icon: AppIcons.shareImage,
-                    label: l10n.previewShareImage,
-                    onTap: ready ? onShareImage : null,
-                  ),
-                  _Action(icon: AppIcons.edit, label: l10n.edit, onTap: onEdit),
-                  _Action(
-                    icon: AppIcons.adjust,
-                    label: l10n.previewCustomize,
-                    onTap: onCustomize,
-                  ),
-                ],
-              ),
-            ],
-          ),
+        DocumentPreviewAction(
+          icon: AppIcons.shareImage,
+          label: l10n.previewShareImage,
+          onTap: ready ? onShareImage : null,
         ),
-      ),
+        DocumentPreviewAction(
+          icon: AppIcons.edit,
+          label: l10n.edit,
+          onTap: onEdit,
+        ),
+        DocumentPreviewAction(
+          icon: AppIcons.adjust,
+          label: l10n.previewCustomize,
+          onTap: onCustomize,
+        ),
+      ],
     );
   }
 }
@@ -219,50 +151,6 @@ class _StatusMenu extends StatelessWidget {
             color: context.appColors.textSecondary,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.label, this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final enabled = onTap != null;
-    final tint = enabled ? colors.textPrimary : colors.textSecondary;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.md)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Column(
-            spacing: AppSpacing.xs,
-            children: [
-              Container(
-                width: AppSizes.minTapTarget,
-                height: AppSizes.minTapTarget,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surfaceAlt,
-                ),
-                child: Icon(icon, size: AppSizes.iconRow, color: tint),
-              ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textStyles.labelSmall?.copyWith(color: tint),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

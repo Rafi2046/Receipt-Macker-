@@ -242,7 +242,7 @@ class _RestoreCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           AppButton(
             label: l10n.backupRestoreButton,
-            icon: AppIcons.download,
+            icon: AppIcons.restoreFile,
             variant: AppButtonVariant.secondary,
             isLoading: state.isRestoring,
             onPressed: state.isCreatingBackup || state.isRestoring

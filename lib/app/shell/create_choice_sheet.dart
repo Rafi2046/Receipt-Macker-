@@ -7,13 +7,14 @@ import '../../core/constants/app_spacing.dart';
 import '../../core/utils/extensions/l10n_extension.dart';
 import '../../core/widgets/display/icon_badge.dart';
 import '../../core/widgets/layout/app_card.dart';
+import '../../features/clients/clients.dart';
 import '../../features/shopping_lists/presentation/view_models/shopping_list_creator.dart';
 import '../../features/shopping_lists/presentation/widgets/shopping_list_launcher.dart';
 import '../router/route_names.dart';
 import '../theme/app_colors.dart';
 
-/// What the dock's create button makes: an invoice, an estimate or a
-/// shopping list.
+/// What the dock's create button makes: an invoice, an estimate, a client
+/// or a shopping list.
 abstract final class CreateChoiceSheet {
   static Future<void> show(BuildContext context) async {
     final route = await showModalBottomSheet<String>(
@@ -31,6 +32,10 @@ abstract final class CreateChoiceSheet {
       builder: (_) => const _Body(),
     );
     if (route == null || !context.mounted) return;
+    if (route == RouteNames.clientNew) {
+      // A new client may hit the free limit first.
+      return ClientLauncher.startNew(context);
+    }
     if (route == RouteNames.shoppingLists) {
       // A new list asks for a name and may hit the free limit first.
       final creator = ProviderScope.containerOf(
@@ -81,6 +86,13 @@ class _Body extends StatelessWidget {
             title: l10n.quoteNewTitle,
             hint: l10n.createEstimateHint,
             route: RouteNames.quoteNew,
+          ),
+          _Choice(
+            icon: AppIcons.client,
+            tone: colors.warning,
+            title: l10n.clientNewTitle,
+            hint: l10n.createClientHint,
+            route: RouteNames.clientNew,
           ),
           _Choice(
             icon: AppIcons.shoppingList,

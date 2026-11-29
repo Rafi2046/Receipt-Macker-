@@ -11,7 +11,7 @@ import 'package:receipt_maker/core/constants/app_constants.dart';
 import 'package:receipt_maker/core/services/purchases/purchase_providers.dart';
 import 'package:receipt_maker/core/widgets/feedback/confirm_dialog.dart';
 import 'package:receipt_maker/features/clients/domain/models/client.dart';
-import 'package:receipt_maker/features/clients/presentation/views/client_list_view.dart';
+import 'package:receipt_maker/features/clients/presentation/widgets/client_launcher.dart';
 import 'package:receipt_maker/features/clients/providers.dart';
 import 'package:receipt_maker/l10n/gen/app_localizations.dart';
 
@@ -82,7 +82,7 @@ void main() {
 
     await tester.pumpWidget(
       _buildApp(
-        child: const ClientListView(),
+        child: const _AddClientButton(),
         overrides: [
           clientRepositoryProvider.overrideWithValue(repo),
           proStatusProvider.overrideWith(() => FakeProStatus(false)),
@@ -91,8 +91,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Tap the + FAB to add another client
-    await tester.tap(find.byType(FloatingActionButton));
+    // Add another client (the create sheet and empty state use this).
+    await tester.tap(find.text('Add client'));
     await tester.pumpAndSettle();
 
     // Verify limit dialog is shown
@@ -122,7 +122,7 @@ void main() {
 
     await tester.pumpWidget(
       _buildApp(
-        child: const ClientListView(),
+        child: const _AddClientButton(),
         overrides: [
           clientRepositoryProvider.overrideWithValue(repo),
           proStatusProvider.overrideWith(() => FakeProStatus(true)),
@@ -131,11 +131,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Add client'));
     await tester.pumpAndSettle();
 
     // No limit dialog shown, directly on New Client screen
     expect(find.byType(ConfirmDialog), findsNothing);
     expect(find.text('New Client Screen'), findsOneWidget);
   });
+}
+
+/// Starts adding a client the way the app does, through [ClientLauncher].
+class _AddClientButton extends StatelessWidget {
+  const _AddClientButton();
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: () => ClientLauncher.startNew(context),
+    child: const Text('Add client'),
+  );
 }

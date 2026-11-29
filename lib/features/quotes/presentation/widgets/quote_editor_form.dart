@@ -3,40 +3,52 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../core/constants/app_icons.dart';
+import '../../../../core/constants/app_currencies.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
-import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/layout/app_card.dart';
-import '../../../../core/widgets/layout/section_header.dart';
+import '../../../../core/widgets/inputs/currency_picker_sheet.dart';
 import '../../../../core/widgets/pdf/template_picker_card.dart';
 import '../../../business_profile/business_profile.dart';
-import '../../../invoices/presentation/widgets/bill_to_card.dart';
 import '../../../invoices/presentation/widgets/client_picker_sheet.dart';
+import '../../../invoices/presentation/widgets/invoice_adjustment_card.dart';
+import '../../../invoices/presentation/widgets/invoice_options_card.dart';
+import '../../../invoices/presentation/widgets/invoice_parties_card.dart';
 import '../../../invoices/presentation/widgets/item_pick.dart';
 import '../../../invoices/presentation/widgets/item_picker_sheet.dart';
-import '../../domain/models/quote_status.dart';
+import '../../domain/logic/quote_to_invoice.dart';
 import '../view_models/quote_editor_state.dart';
 import '../view_models/quote_editor_view_model.dart';
 import 'quote_adjustments_section.dart';
+import 'quote_editor_sheet.dart';
 import 'quote_header_card.dart';
+import 'quote_items_card.dart';
 import 'quote_line_sheet.dart';
 import 'quote_notes_section.dart';
+import 'quote_status_card.dart';
 
+/// The estimate editor, card for card like the invoice editor: number and
+/// validity, the template, who it is from and for, items, adjustments with
+/// the total, options, then the estimate's status. Cards open sheets.
 class QuoteEditorForm extends ConsumerWidget {
-  const QuoteEditorForm({required this.quoteId, required this.form, super.key});
+  const QuoteEditorForm({
+    required this.quoteId,
+    required this.form,
+    this.footer,
+    super.key,
+  });
 
   final String? quoteId;
   final QuoteEditorState form;
+
+  /// Shown after the last card, e.g. "Convert to invoice".
+  final Widget? footer;
 
   QuoteEditorViewModelProvider get _provider =>
       quoteEditorViewModelProvider(quoteId);
 
   Future<void> _pickClient(BuildContext context, WidgetRef ref) async {
     final client = await ClientPickerSheet.show(context);
-    if (client == null) return;
-    ref.read(_provider.notifier).setClient(client);
+    if (client != null) ref.read(_provider.notifier).setClient(client);
   }
 
   Future<void> _addItem(BuildContext context, WidgetRef ref) async {
@@ -48,206 +60,130 @@ class QuoteEditorForm extends ConsumerWidget {
         vm.addItem(item);
       case OneOffItemPick():
         final id = vm.addBlankLine();
-        final blank = ref
-            .read(_provider)
-            .value
-            ?.draft
-            .lines
-            .where((l) => l.id == id)
-            .firstOrNull;
-        if (blank == null || !context.mounted) return;
-        final edited = await QuoteLineSheet.show(
-          context,
-          line: blank,
-          currencyCode: form.draft.currencyCode,
-        );
-        if (edited != null) {
-          vm.updateLine(edited);
-        } else if (blank.name.trim().isEmpty) {
+        final edited = await _editLine(context, ref, id);
+        final line = ref.read(_provider).value?.draft.lines;
+        final blank = line?.where((l) => l.id == id).firstOrNull;
+        if (!edited && blank != null && blank.name.trim().isEmpty) {
           vm.removeLine(id);
         }
     }
   }
 
-  Future<void> _editLine(
-    BuildContext context,
-    WidgetRef ref,
-    String lineId,
-  ) async {
-    final line = form.draft.lines.where((l) => l.id == lineId).firstOrNull;
-    if (line == null) return;
+  /// Returns true when the line was saved.
+  Future<bool> _editLine(BuildContext context, WidgetRef ref, String id) async {
+    final draft = ref.read(_provider).value?.draft;
+    final line = draft?.lines.where((l) => l.id == id).firstOrNull;
+    if (draft == null || line == null) return false;
     final edited = await QuoteLineSheet.show(
       context,
       line: line,
-      currencyCode: form.draft.currencyCode,
+      currencyCode: draft.currencyCode,
     );
-    if (edited != null) {
-      ref.read(_provider.notifier).updateLine(edited);
-    }
+    if (edited == null) return false;
+    ref.read(_provider.notifier).updateLine(edited);
+    return true;
+  }
+
+  Future<void> _sheet(
+    BuildContext context,
+    String title,
+    QuoteSheetBuilder builder,
+  ) => QuoteEditorSheet.show(
+    context,
+    provider: _provider,
+    title: title,
+    builder: builder,
+  );
+
+  Future<void> _chooseCurrency(BuildContext context, WidgetRef ref) async {
+    final current = form.draft.currencyCode;
+    final code = await showCurrencyPicker(
+      context: context,
+      selectedCode: current,
+      codes: {...AppCurrencies.common, current}.toList(),
+    );
+    if (code != null) ref.read(_provider.notifier).setCurrency(code);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final colors = context.appColors;
     final vm = ref.read(_provider.notifier);
     final draft = form.draft;
-    final format = AppFormatters(Localizations.localeOf(context).languageCode);
     final profile = ref.watch(currentBusinessProfileProvider).value;
-    final subtotal = vm.subtotalMinor();
-    final total = vm.totalMinor();
-
+    void openProfile() => context.pushNamed(RouteNames.businessProfile);
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.pagePadding),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pagePadding,
+        AppSpacing.sm,
+        AppSpacing.pagePadding,
+        AppSpacing.xxl,
+      ),
       children: [
         QuoteHeaderCard(draft: draft, vm: vm),
-        const SizedBox(height: AppSpacing.md),
+        const _Gap(),
         TemplatePickerCard(
           logoAccentHex: ref.watch(logoAccentHexProvider).value,
         ),
-        const SizedBox(height: AppSpacing.md),
-        AppCard(
-          onTap: () => context.pushNamed(RouteNames.businessProfile),
-          child: Row(
-            children: [
-              Icon(AppIcons.business, color: colors.info),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.quoteBillFrom,
-                      style: context.textStyles.labelMedium?.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      profile?.name.trim().isNotEmpty == true
-                          ? profile!.name
-                          : l10n.quoteAddBusiness,
-                      style: context.textStyles.titleSmall,
-                    ),
-                  ],
-                ),
-              ),
-              Icon(AppIcons.add, color: colors.primary),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        BillToCard(
+        const _Gap(),
+        InvoicePartiesCard(
+          businessName: profile?.name ?? '',
           billTo: draft.billTo,
-          onChoose: () => _pickClient(context, ref),
-          onRemove: draft.billTo == null ? null : vm.clearClient,
+          onBusiness: openProfile,
+          onChooseClient: () => _pickClient(context, ref),
+          onRemoveClient: vm.clearClient,
         ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        SectionHeader(title: l10n.quoteItems),
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextButton.icon(
-                onPressed: () => _addItem(context, ref),
-                icon: const Icon(AppIcons.add),
-                label: Text(l10n.quoteAddItem),
-              ),
-              if (draft.lines.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                  child: Text(
-                    l10n.quoteNoItems,
-                    style: context.textStyles.bodyMedium?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                )
-              else
-                for (final line in draft.lines)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    onTap: () => _editLine(context, ref, line.id),
-                    title: Text(line.name.isEmpty ? '—' : line.name),
-                    subtitle: Text(
-                      format.currency(line.unitPriceMinor, draft.currencyCode),
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(AppIcons.delete),
-                      onPressed: () => vm.removeLine(line.id),
-                    ),
-                  ),
-              const Divider(),
-              Row(
-                children: [
-                  Text(
-                    l10n.totalSubtotal,
-                    style: context.textStyles.bodyMedium,
-                  ),
-                  const Spacer(),
-                  Text(
-                    format.currency(subtotal, draft.currencyCode),
-                    style: context.textStyles.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Text(
-                    l10n.totalTotal,
-                    style: context.textStyles.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    format.currency(total, draft.currencyCode),
-                    style: context.textStyles.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        const _Gap(),
+        QuoteItemsCard(
+          form: form,
+          onAdd: () => _addItem(context, ref),
+          onEditLine: (id) => _editLine(context, ref, id),
+        ),
+        const _Gap(),
+        InvoiceAdjustmentCard(
+          totals: form.totals,
+          taxRateBasisPoints: draft.taxRateBasisPoints,
+          taxInclusive: draft.taxInclusive,
+          onTap: () => _sheet(
+            context,
+            l10n.editorAdjustment,
+            (form, vm) => QuoteAdjustmentsSection(form: form, vm: vm),
           ),
         ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        SectionHeader(title: l10n.sectionAdjustments),
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          child: QuoteAdjustmentsSection(draft: draft, vm: vm),
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        SectionHeader(title: l10n.quoteSectionNotes),
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          child: QuoteNotesSection(draft: draft, vm: vm),
-        ),
-        const SizedBox(height: AppSpacing.sectionGap),
-        SectionHeader(title: l10n.quoteSectionStatus),
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final status in QuoteStatus.values)
-                ChoiceChip(
-                  label: Text(switch (status) {
-                    QuoteStatus.pending => l10n.quoteStatusPending,
-                    QuoteStatus.approved => l10n.quoteStatusApproved,
-                    QuoteStatus.rejected => l10n.quoteStatusCancelled,
-                  }),
-                  selected: draft.status == status,
-                  onSelected: (_) => vm.setStatus(status),
-                ),
-            ],
+        const _Gap(),
+        InvoiceOptionsCard(
+          draft: QuoteToInvoice.asInvoice(draft),
+          hasSignature: profile?.signaturePath != null,
+          onCurrency: () => _chooseCurrency(context, ref),
+          onPayment: () => _sheet(
+            context,
+            l10n.editorPaymentMethod,
+            (form, vm) =>
+                QuoteNotesSection(draft: form.draft, vm: vm, showNotes: false),
+          ),
+          onSignature: openProfile,
+          onNotes: () => _sheet(
+            context,
+            l10n.editorTermsNotes,
+            (form, vm) => QuoteNotesSection(
+              draft: form.draft,
+              vm: vm,
+              showPayment: false,
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xxxl),
+        const _Gap(),
+        QuoteStatusCard(status: draft.status, onChanged: vm.setStatus),
+        if (footer case final footer?) ...[const _Gap(), footer],
       ],
     );
   }
+}
+
+/// Space between two cards.
+class _Gap extends StatelessWidget {
+  const _Gap();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: AppSpacing.md);
 }

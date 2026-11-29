@@ -95,6 +95,10 @@ class HomeHeroCard extends StatelessWidget {
               borderRadius: AppRadius.chip,
               child: LinearProgressIndicator(
                 value: collectionProgress,
+                // The label follows the app language. The value stays the
+                // platform's number: accessibility APIs need a plain
+                // numeric value, so Bangla digits are not allowed there.
+                semanticsLabel: l10n.homeCollected,
                 minHeight: AppSizes.progressBar,
                 backgroundColor: onPanel.withValues(alpha: 0.12),
                 color: collectedAll ? colors.success : colors.primary,

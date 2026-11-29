@@ -66,6 +66,9 @@ abstract final class AppIcons {
   static const IconData logoColor = LucideIcons.sparkles;
   static const IconData pdf = LucideIcons.fileText;
   static const IconData download = LucideIcons.download;
+
+  /// Pick a backup file from the phone to restore.
+  static const IconData restoreFile = LucideIcons.folderOpen;
   static const IconData backup = LucideIcons.cloudUpload;
   static const IconData restore = LucideIcons.archiveRestore;
   static const IconData pro = LucideIcons.crown;

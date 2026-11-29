@@ -95,7 +95,8 @@ class InvoiceDetailView extends ConsumerWidget {
     final state = async.value;
     final isDraft = state?.invoice.stage == InvoiceStage.draft;
     return AppScaffold(
-      title: l10n.invoicesTitle,
+      // The invoice's own number, like its PDF preview (not the list name).
+      title: state?.invoice.number ?? l10n.invoicesTitle,
       variant: AppBarVariant.pushed,
       actions: [
         if (state != null) ...[

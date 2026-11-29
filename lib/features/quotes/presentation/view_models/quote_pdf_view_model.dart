@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/services/ads/ad_providers.dart';
 import '../../../../core/services/pdf/models/rendered_pdf.dart';
+import '../../../../core/services/pdf/pdf_image_service.dart';
 import '../../../../core/services/pdf/pdf_page_size.dart';
 import '../../../../core/services/pdf/pdf_template.dart';
 import '../../../../core/services/purchases/free_plan.dart';
@@ -120,6 +121,21 @@ class QuotePdfViewModel extends _$QuotePdfViewModel {
     if (!shared) return false;
     await _countExport();
     return true;
+  });
+
+  /// Shares the pages as pictures (empty band trimmed), which chat apps
+  /// show right in the conversation.
+  Future<bool> shareImages({required String subject}) => _act((pdf) async {
+    final paths = await ref.read(pdfImageServiceProvider).writePages(pdf);
+    final shared = await ref
+        .read(shareServiceProvider)
+        .shareFiles(
+          paths,
+          mimeType: PdfImageService.mimeType,
+          subject: subject,
+        );
+    if (shared) await _countExport();
+    return shared;
   });
 
   Future<bool> print() => _act(

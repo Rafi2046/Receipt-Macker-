@@ -183,6 +183,7 @@
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
   "homeThisMonth": "This month",
+  "homeCollected": "Collected this month",
   "homeOverview": "Overview",
   "homeAllSettled": "All settled",
   "homeUpToDate": "Up to date",
@@ -798,6 +799,7 @@
   "settingsPrefix": "Invoice prefix",
   "settingsNextNumber": "Next sequence number",
   "settingsNumberingHelp": "Cannot be lower than {min} (highest used invoice)",
+  "settingsNumberingHelpFirst": "Your first invoice will use this number.",
   "@settingsNumberingHelp": {
     "placeholders": {
       "min": {"type": "String"}
@@ -904,6 +906,7 @@
   "createChooseTitle": "Create new",
   "createInvoiceHint": "Bill a client for work done",
   "createEstimateHint": "Send a price before the work starts",
+  "createClientHint": "Save someone you bill, for one-tap invoices",
   "colorProTitle": "Custom colors are Pro",
   "colorProBody": "Watch a short ad to use one custom color now, or go Pro to use any color, any time.",
   "colorWatchAd": "Watch an ad · use once",
@@ -1020,6 +1023,10 @@
   "previewDueOn": "Due on {date}",
   "@previewDueOn": {"placeholders": {"date": {"type": "String"}}},
   "previewSendInvoice": "Send invoice",
+  "previewSendReceipt": "Send receipt",
+  "previewSendEstimate": "Send estimate",
+  "previewPaidOn": "Paid on {date}",
+  "@previewPaidOn": {"placeholders": {"date": {"type": "String"}}},
   "previewPrint": "Print",
   "previewShareImage": "Image",
   "noClientSendTitle": "No client on this invoice",

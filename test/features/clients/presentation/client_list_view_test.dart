@@ -77,7 +77,8 @@ void main() {
     await pump(tester, language: 'bn');
     expect(find.text('Karim'), findsOneWidget);
     expect(find.text('০১৭১২৩৪৫৬৭৮'), findsOneWidget, reason: 'Bangla digits');
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    // Adding lives in the dock's create sheet, not a second button here.
+    expect(find.byType(FloatingActionButton), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'zz');
     await tester.pumpAndSettle();

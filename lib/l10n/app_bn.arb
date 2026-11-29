@@ -161,6 +161,7 @@
   "greetingAfternoon": "শুভ বিকাল",
   "greetingEvening": "শুভ সন্ধ্যা",
   "homeThisMonth": "এই মাস",
+  "homeCollected": "এই মাসে আদায় হয়েছে",
   "homeOverview": "ওভারভিউ",
   "homeAllSettled": "সব পরিশোধিত",
   "homeUpToDate": "আপ টু ডেট",
@@ -634,6 +635,7 @@
   "settingsPrefix": "চালান প্রিফিক্স",
   "settingsNextNumber": "পরবর্তী নম্বর",
   "settingsNumberingHelp": "সর্বোচ্চ ব্যবহৃত চালানের চেয়ে কম হতে পারবে না: {min}",
+  "settingsNumberingHelpFirst": "আপনার প্রথম ইনভয়েস এই নম্বর পাবে।",
   "@settingsNumberingHelp": {
     "placeholders": {
       "min": {"type": "String"}
@@ -740,6 +742,7 @@
   "createChooseTitle": "নতুন তৈরি করুন",
   "createInvoiceHint": "করা কাজের বিল পাঠান",
   "createEstimateHint": "কাজের আগে খরচের হিসাব পাঠান",
+  "createClientHint": "যাদের বিল করেন তাদের সেভ করুন, এক ট্যাপে ইনভয়েস",
   "colorProTitle": "নিজের রং প্রো ফিচার",
   "colorProBody": "ছোট একটা বিজ্ঞাপন দেখে এখন একবার নিজের রং ব্যবহার করুন, অথবা প্রো নিয়ে যেকোনো রং যখন খুশি ব্যবহার করুন।",
   "colorWatchAd": "বিজ্ঞাপন দেখে একবার ব্যবহার করুন",
@@ -850,6 +853,9 @@
   "currencyLockedHint": "পেমেন্ট রেকর্ড হওয়ার পর বদলানো যায় না",
   "previewDueOn": "পরিশোধের শেষ দিন {date}",
   "previewSendInvoice": "ইনভয়েস পাঠান",
+  "previewSendReceipt": "রসিদ পাঠান",
+  "previewSendEstimate": "কোটেশন পাঠান",
+  "previewPaidOn": "পরিশোধ {date}",
   "previewPrint": "প্রিন্ট",
   "previewShareImage": "ছবি",
   "noClientSendTitle": "এই ইনভয়েসে কোনো ক্লায়েন্ট নেই",
