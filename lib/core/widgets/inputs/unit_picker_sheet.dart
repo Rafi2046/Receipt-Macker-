@@ -13,14 +13,20 @@ Future<String?> showUnitPicker(
   required int maxLength,
 }) async {
   final l10n = context.l10n;
+  // Everyday counting and weights first (bazar, shop stock), then units
+  // for services. Dozen and hali are how eggs, bananas and the like sell.
   final units = <String>{
     l10n.unitPcs,
+    l10n.unitDozen,
+    l10n.unitHali,
+    l10n.unitKg,
+    l10n.unitGram,
+    l10n.unitLitre,
+    l10n.unitPacket,
+    l10n.unitBox,
     l10n.unitHour,
     l10n.unitDay,
     l10n.unitMonth,
-    l10n.unitKg,
-    l10n.unitLitre,
-    l10n.unitBox,
     if (current.isNotEmpty) current,
   };
   final picked = await showModalBottomSheet<_UnitPick>(
@@ -79,7 +85,12 @@ class _UnitSheet extends StatelessWidget {
         for (final unit in units) row(unit, unit),
         ListTile(
           leading: Icon(AppIcons.add, color: colors.primary),
-          title: Text(l10n.unitCreate, style: TextStyle(color: colors.primary)),
+          title: Text(
+            l10n.unitCreate,
+            style: context.textStyles.bodyLarge?.copyWith(
+              color: colors.primary,
+            ),
+          ),
           onTap: () => Navigator.of(context).pop((unit: '', create: true)),
         ),
       ],
