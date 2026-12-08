@@ -11,16 +11,16 @@ part 'providers.g.dart';
 @Riverpod(keepAlive: true)
 BusinessProfileRepository businessProfileRepository(Ref ref) =>
     BusinessProfileRepositoryImpl(
-      ref.watch(appDatabaseProvider).businessProfileDao,
+      ref
+          .watch(appDatabaseProvider)
+          .businessProfileDao,
       ref.watch(imageStorageServiceProvider),
     );
-
 
 /// The saved profile, for any screen that shows the seller (home, PDFs).
 @riverpod
 Stream<BusinessProfile?> currentBusinessProfile(Ref ref) =>
     ref.watch(businessProfileRepositoryProvider).watch();
-
 
 /// Absolute path of a stored profile image, for `Image.file`.
 @riverpod
