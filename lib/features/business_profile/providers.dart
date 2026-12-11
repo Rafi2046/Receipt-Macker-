@@ -17,6 +17,7 @@ BusinessProfileRepository businessProfileRepository(Ref ref) =>
       ref.watch(imageStorageServiceProvider),
     );
 
+
 /// The saved profile, for any screen that shows the seller (home, PDFs).
 @riverpod
 Stream<BusinessProfile?> currentBusinessProfile(Ref ref) =>
