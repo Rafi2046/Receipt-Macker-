@@ -11,7 +11,7 @@
 | Key | Value |
 |---|---|
 | App name | QuickBill (home screen). Play Store title: "QuickBill: Invoice & Receipt" |
-| Package id | `com.rafi.quickbill` (permanent once published) |
+| Package id | `com.IIRDevLabs.quickbill` (owner, Dec 2026; permanent once published). The Kotlin namespace stays `com.rafi.quickbill` (internal only) |
 | Developer / publisher | IRR Dev Labs |
 | Support email | irrdevlabs.support@gmail.com |
 | Brand colors | Coral (owner, Nov 2026; replaced the M0 bottle green & gold). Light: primary `#D43D1C`, secondary `#2563EB`. Dark: primary `#DC4A2C`, secondary `#7AA7F7`. Source of truth: `app/theme/app_colors.dart` |

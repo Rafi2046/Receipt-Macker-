@@ -4,7 +4,7 @@ abstract final class AppConstants {
 
   /// Google Play listing title.
   static const String storeTitle = 'QuickBill: Invoice & Receipt';
-  static const String packageId = 'com.rafi.quickbill';
+  static const String packageId = 'com.IIRDevLabs.quickbill';
   static const String publisher = 'IRR Dev Labs';
   static const String supportEmail = 'irrdevlabs.support@gmail.com';
 

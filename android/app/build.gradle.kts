@@ -18,7 +18,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Store package id, permanent once published. `namespace` above is only
+        // the Kotlin package of our own code and does not have to match.
         applicationId = "com.IIRDevLabs.quickbill"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.

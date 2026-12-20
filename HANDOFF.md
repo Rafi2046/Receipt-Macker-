@@ -23,7 +23,7 @@
 - **Repo folder:** `/Users/rafi/StudioProjects/receipt_macker` (the folder name
   has a typo; the Dart package is `receipt_maker`).
 - **App name:** QuickBill. Play Store title: "QuickBill: Invoice & Receipt".
-  **Package id:** `com.rafi.quickbill` (final, permanent once published).
+  **Package id:** `com.IIRDevLabs.quickbill` (final, permanent once published).
 
 ## 2. How the owner wants us to work
 
@@ -271,8 +271,8 @@ Build and install a debug APK, then drive the app with adb:
 ```bash
 export ANDROID_SERIAL=R58R92JYFCN
 flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk
-adb shell am force-stop com.rafi.quickbill
-adb shell monkey -p com.rafi.quickbill -c android.intent.category.LAUNCHER 1
+adb shell am force-stop com.IIRDevLabs.quickbill
+adb shell monkey -p com.IIRDevLabs.quickbill -c android.intent.category.LAUNCHER 1
 ```
 
 Helpers we used (recreate in your scratchpad; source them in bash):
@@ -301,7 +301,7 @@ Lessons:
 - Dark mode: `adb shell cmd uimode night yes|no`. Font:
   `adb shell settings put system font_scale 2.0` (restore **1.1**).
 - Pull a generated PDF (debug builds only):
-  `adb exec-out run-as com.rafi.quickbill cat cache/pdf/INV-0003.pdf > file.pdf`.
+  `adb exec-out run-as com.IIRDevLabs.quickbill cat cache/pdf/INV-0003.pdf > file.pdf`.
   Render pages on the Mac with a small Swift/PDFKit script (render each page to
   PNG at 2.5x) to check layout, Bangla shaping and page breaks.
 - The share sheet shows the owner's contacts: dismiss it, never screenshot it
