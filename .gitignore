@@ -55,3 +55,6 @@ app.*.map.json
 # PDF spike build outputs
 /spikes/**/build/
 /spikes/**/.dart_tool/
+
+# Real AdMob ids for release builds (scripts/release.sh)
+/config/release.json

@@ -71,6 +71,10 @@
 - Headless Chrome (`/Applications/Google Chrome.app`) is used by
   `scripts/branding.sh` to render SVG to PNG.
 
+- **JDK (Dec 2026):** Flutter uses Android Studio's bundled JDK
+  (`flutter config --jdk-dir="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`).
+  AGP 9.3 lint crashes on JDK 17 (`List.removeLast()` NoSuchMethodError).
+
 ### Scripts
 
 - `scripts/check.sh`: codegen, format check, analyze, tests. Must pass before
@@ -78,6 +82,9 @@
 - `scripts/gen.sh`: `flutter gen-l10n`, `build_runner`, and
   `drift_dev make-migrations` (after bumping the schema version, this snapshots
   the schema into `drift_schemas/` and regenerates migration steps and tests).
+- `scripts/release.sh`: signed Play bundle with real AdMob ids. Needs
+  `android/key.properties` and `config/release.json` (both gitignored; copy the
+  `*.example` files).
 - `scripts/branding.sh`: renders the icon/splash PNGs from
   `assets/branding/*.svg` and runs flutter_launcher_icons +
   flutter_native_splash.

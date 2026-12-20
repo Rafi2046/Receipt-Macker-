@@ -1,0 +1,6 @@
+# Copy to android/key.properties (gitignored) and fill in.
+# Keep the .jks file and these passwords backed up outside this repo.
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=/Users/rafi/keys/quickbill-upload.jks
