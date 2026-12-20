@@ -1,20 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../constants/app_icons.dart';
 import '../../constants/app_radius.dart';
 import '../../constants/app_spacing.dart';
 import '../../services/pdf/pdf_template.dart';
 import '../display/premium_crown_badge.dart';
 import 'mini_layout_thumbnail.dart';
 
-/// One design in the template catalog: a page thumbnail and its name.
-/// Pro designs carry a gold crown on the card's corner, clear of the page.
+/// One design in the template catalog: the full page thumbnail and its name.
+/// Nothing covers the page. A Pro design a free user has not unlocked shows
+/// a small gold crown before its name; tapping it offers Pro or an ad.
 class TemplateCatalogTile extends StatelessWidget {
   const TemplateCatalogTile({
     required this.title,
     required this.selected,
-    required this.locked,
     required this.premium,
     required this.accent,
     required this.layout,
@@ -22,56 +21,11 @@ class TemplateCatalogTile extends StatelessWidget {
     super.key,
   });
 
-  /// How far the crown sits outside the card's top-right corner.
-  static const double badgeOverhang = AppSpacing.xs;
-
   final String title;
   final bool selected;
-  final bool locked;
+
+  /// Show the crown. Callers pass false for Pro users.
   final bool premium;
-  final Color accent;
-  final PdfTemplate layout;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned.fill(
-          child: _Card(
-            title: title,
-            selected: selected,
-            locked: locked,
-            accent: accent,
-            layout: layout,
-            onTap: onTap,
-          ),
-        ),
-        if (premium)
-          const Positioned(
-            top: -badgeOverhang,
-            right: -badgeOverhang,
-            child: PremiumCrownBadge(),
-          ),
-      ],
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({
-    required this.title,
-    required this.selected,
-    required this.locked,
-    required this.accent,
-    required this.layout,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool selected;
-  final bool locked;
   final Color accent;
   final PdfTemplate layout;
   final VoidCallback onTap;
@@ -105,26 +59,18 @@ class _Card extends StatelessWidget {
                     AppSpacing.xs,
                     0,
                   ),
-                  child: _Page(locked: locked, accent: accent, layout: layout),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.sm,
-                  AppSpacing.sm,
-                  AppSpacing.md,
-                ),
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: context.textStyles.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => MiniLayoutThumbnail(
+                      template: layout,
+                      accentColor: accent,
+                      width: constraints.maxWidth,
+                      height: constraints.maxHeight,
+                      framed: false,
+                    ),
                   ),
                 ),
               ),
+              _Name(title: title, premium: premium),
             ],
           ),
         ),
@@ -133,45 +79,39 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _Page extends StatelessWidget {
-  const _Page({
-    required this.locked,
-    required this.accent,
-    required this.layout,
-  });
+class _Name extends StatelessWidget {
+  const _Name({required this.title, required this.premium});
 
-  final bool locked;
-  final Color accent;
-  final PdfTemplate layout;
+  final String title;
+  final bool premium;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) => MiniLayoutThumbnail(
-            template: layout,
-            accentColor: accent,
-            width: constraints.maxWidth,
-            height: constraints.maxHeight,
-            framed: false,
-          ),
-        ),
-        if (locked)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.textPrimary.withValues(alpha: 0.28),
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(AppSpacing.xs),
-                ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.md,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: AppSpacing.xs,
+        children: [
+          if (premium) const PremiumCrownBadge(),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: context.textStyles.labelMedium?.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              child: Icon(AppIcons.lock, color: colors.surface),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

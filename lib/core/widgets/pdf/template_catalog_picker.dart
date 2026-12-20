@@ -135,10 +135,9 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
             child: GridView.builder(
               // A new tab starts at its top, not at the last scroll offset.
               key: ValueKey(_category),
-              // Top room for the crown that sits over each card's corner.
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.pagePadding,
-                TemplateCatalogTile.badgeOverhang,
+                0,
                 AppSpacing.pagePadding,
                 AppSpacing.xxxl,
               ),
@@ -152,15 +151,14 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
               itemBuilder: (context, index) {
                 final entry = items[index];
                 final selected = entry.id == _draft.id;
-                final locked = _locked(entry);
                 final accent = _accentColor(entry.accentHex);
                 return TemplateCatalogTile(
                   title:
                       '${l10n.templateName(entry.layout)} · '
                       '${l10n.swatchName(entry.swatch.id)}',
                   selected: selected,
-                  locked: locked,
-                  premium: entry.requiresPro,
+                  // Pro users own every design, so they see no marks.
+                  premium: entry.requiresPro && !widget.isPro,
                   accent: accent,
                   layout: entry.layout,
                   onTap: () => _onTap(entry),

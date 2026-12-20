@@ -26,9 +26,9 @@ abstract final class AppSizes {
   static const double logoPicker = 64;
   static const double pageShadowBlur = 6;
 
-  /// Round gold crown that marks a Pro design on a template tile.
-  static const double premiumBadge = 26;
-  static const double premiumBadgeIcon = 14;
+  /// Small gold crown beside a Pro design's name (free users only).
+  static const double premiumBadge = 18;
+  static const double premiumBadgeIcon = 11;
 
   /// Fade at the end of a horizontal chip row that scrolls.
   static const double chipRowFade = 32;

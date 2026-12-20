@@ -13,7 +13,6 @@ Widget _tile({required bool premium}) => Center(
     child: TemplateCatalogTile(
       title: 'Silk · Charcoal',
       selected: false,
-      locked: false,
       premium: premium,
       accent: const Color(0xFF111827),
       layout: PdfTemplate.silk,
@@ -23,20 +22,30 @@ Widget _tile({required bool premium}) => Center(
 );
 
 void main() {
-  testWidgets('a Pro design shows the crown, read as "Pro"', (tester) async {
+  testWidgets('a Pro design shows the crown before its name, read as "Pro"', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
     await tester.pumpApp(_tile(premium: true));
     expect(find.byType(PremiumCrownBadge), findsOneWidget);
-    expect(find.bySemanticsLabel('Pro'), findsOneWidget);
+    final card = tester.getSemantics(find.byType(PremiumCrownBadge));
+    expect(card.label, allOf(contains('Pro'), contains('Silk')));
+    handle.dispose();
     expect(find.text('Pro'), findsNothing);
   });
 
-  testWidgets('a free design has no crown', (tester) async {
+  testWidgets('no crown when premium is false (free design or Pro user)', (
+    tester,
+  ) async {
     await tester.pumpApp(_tile(premium: false));
     expect(find.byType(PremiumCrownBadge), findsNothing);
   });
 
   testWidgets('Bangla reads the crown as প্রো', (tester) async {
+    final handle = tester.ensureSemantics();
     await tester.pumpApp(_tile(premium: true), language: 'bn');
-    expect(find.bySemanticsLabel('প্রো'), findsOneWidget);
+    final card = tester.getSemantics(find.byType(PremiumCrownBadge));
+    expect(card.label, contains('প্রো'));
+    handle.dispose();
   });
 }
