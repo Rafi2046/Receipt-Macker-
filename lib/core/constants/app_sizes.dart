@@ -25,6 +25,13 @@ abstract final class AppSizes {
   /// Small dashed logo picker on the business profile screen.
   static const double logoPicker = 64;
   static const double pageShadowBlur = 6;
+
+  /// Round gold crown that marks a Pro design on a template tile.
+  static const double premiumBadge = 26;
+  static const double premiumBadgeIcon = 14;
+
+  /// Fade at the end of a horizontal chip row that scrolls.
+  static const double chipRowFade = 32;
   static const double progressSm = 20;
   static const double progressStroke = 2.5;
 

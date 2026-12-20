@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../constants/app_icons.dart';
-import '../../constants/app_radius.dart';
 import '../../constants/app_spacing.dart';
 import '../../services/ads/ad_providers.dart';
 import '../../services/pdf/pdf_template.dart';
@@ -15,9 +13,10 @@ import '../../services/purchases/template_choice.dart';
 import '../../services/service_providers.dart';
 import '../../utils/extensions/l10n_extension.dart';
 import '../layout/app_scaffold.dart';
-import 'mini_layout_thumbnail.dart';
 import 'pdf_template_labels.dart';
 import 'pro_gate_sheet.dart';
+import 'template_catalog_tile.dart';
+import 'template_category_chips.dart';
 
 /// Full-screen category grid for picking a layout + accent catalog entry.
 class TemplateCatalogPicker extends ConsumerStatefulWidget {
@@ -127,43 +126,19 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 48,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pagePadding,
-              ),
-              itemCount: PdfTemplateCategory.values.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                final cat = PdfTemplateCategory.values[index];
-                final selected = cat == _category;
-                return ChoiceChip(
-                  label: Text(l10n.templateCategoryName(cat)),
-                  selected: selected,
-                  onSelected: (_) => setState(() => _category = cat),
-                  selectedColor: colors.primary.withValues(alpha: 0.15),
-                  labelStyle: context.textStyles.labelLarge?.copyWith(
-                    color: selected ? colors.primary : colors.textSecondary,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                  side: BorderSide(
-                    color: selected ? colors.primary : colors.border,
-                  ),
-                  backgroundColor: colors.surface,
-                );
-              },
-            ),
+          TemplateCategoryChips(
+            selected: _category,
+            onSelected: (category) => setState(() => _category = category),
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
             child: GridView.builder(
               // A new tab starts at its top, not at the last scroll offset.
               key: ValueKey(_category),
+              // Top room for the crown that sits over each card's corner.
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.pagePadding,
-                0,
+                TemplateCatalogTile.badgeOverhang,
                 AppSpacing.pagePadding,
                 AppSpacing.xxxl,
               ),
@@ -179,13 +154,13 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
                 final selected = entry.id == _draft.id;
                 final locked = _locked(entry);
                 final accent = _accentColor(entry.accentHex);
-                return _CatalogTile(
+                return TemplateCatalogTile(
                   title:
                       '${l10n.templateName(entry.layout)} · '
                       '${l10n.swatchName(entry.swatch.id)}',
                   selected: selected,
                   locked: locked,
-                  proBadge: entry.requiresPro,
+                  premium: entry.requiresPro,
                   accent: accent,
                   layout: entry.layout,
                   onTap: () => _onTap(entry),
@@ -194,130 +169,6 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CatalogTile extends StatelessWidget {
-  const _CatalogTile({
-    required this.title,
-    required this.selected,
-    required this.locked,
-    required this.proBadge,
-    required this.accent,
-    required this.layout,
-    required this.onTap,
-  });
-
-  final String title;
-  final bool selected;
-  final bool locked;
-  final bool proBadge;
-  final Color accent;
-  final PdfTemplate layout;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final l10n = context.l10n;
-    return Material(
-      color: colors.surface,
-      elevation: selected ? 2 : 1,
-      shadowColor: colors.textPrimary.withValues(alpha: 0.18),
-      borderRadius: AppRadius.card,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.card,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.card,
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.sm,
-                    AppSpacing.sm,
-                    AppSpacing.sm,
-                    0,
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          return MiniLayoutThumbnail(
-                            template: layout,
-                            accentColor: accent,
-                            width: constraints.maxWidth,
-                            height: constraints.maxHeight,
-                            framed: false,
-                          );
-                        },
-                      ),
-                      if (proBadge)
-                        Positioned(
-                          top: AppSpacing.xs,
-                          right: AppSpacing.xs,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.secondary,
-                              borderRadius: AppRadius.chip,
-                            ),
-                            child: Text(
-                              l10n.templateProBadge,
-                              style: context.textStyles.labelSmall?.copyWith(
-                                color: colors.onSecondary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (locked)
-                        Positioned.fill(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: colors.textPrimary.withValues(alpha: 0.28),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Icon(AppIcons.lock, color: colors.surface),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.sm,
-                  AppSpacing.sm,
-                  AppSpacing.md,
-                ),
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: context.textStyles.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
