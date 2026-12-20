@@ -81,12 +81,12 @@ class InvoicePreviewEditorial extends StatelessWidget {
             const SizedBox(height: 2),
             Container(height: 1, color: accent.withValues(alpha: 0.45)),
             const SizedBox(height: 8),
-            PreviewTitleBlock(
+            const PreviewTitleBlock(
               color: InvoicePreviewInk.ink,
               align: CrossAxisAlignment.center,
             ),
             const SizedBox(height: 4),
-            PreviewSellerBlock(
+            const PreviewSellerBlock(
               nameColor: InvoicePreviewInk.ink,
               detailColor: InvoicePreviewInk.mute,
               align: CrossAxisAlignment.center,
@@ -137,7 +137,7 @@ class InvoicePreviewCompact extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Flexible(
+                const Flexible(
                   child: PreviewTitleBlock(
                     color: InvoicePreviewInk.paper,
                     onBrand: true,
@@ -214,7 +214,7 @@ class InvoicePreviewLedger extends StatelessWidget {
                       child: Container(
                         color: InvoicePreviewInk.wash,
                         padding: const EdgeInsets.all(5),
-                        child: PreviewTitleBlock(
+                        child: const PreviewTitleBlock(
                           color: InvoicePreviewInk.ink,
                           align: CrossAxisAlignment.start,
                         ),

@@ -61,7 +61,6 @@ class MiniLayoutThumbnail extends StatelessWidget {
             : null,
       ),
       child: FittedBox(
-        fit: BoxFit.contain,
         alignment: Alignment.topCenter,
         child: SizedBox(
           width: designWidth,

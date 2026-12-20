@@ -78,10 +78,7 @@ class InvoicePreviewMinimal extends StatelessWidget {
                 ),
                 SizedBox(width: 6),
                 Flexible(
-                  child: PreviewTitleBlock(
-                    color: InvoicePreviewInk.ink,
-                    align: CrossAxisAlignment.end,
-                  ),
+                  child: PreviewTitleBlock(color: InvoicePreviewInk.ink),
                 ),
               ],
             ),
@@ -205,7 +202,7 @@ class InvoicePreviewExecutive extends StatelessWidget {
                   detailColor: InvoicePreviewInk.paper.withValues(alpha: 0.85),
                 ),
                 const SizedBox(height: 6),
-                PreviewTitleBlock(
+                const PreviewTitleBlock(
                   color: InvoicePreviewInk.paper,
                   align: CrossAxisAlignment.start,
                 ),
