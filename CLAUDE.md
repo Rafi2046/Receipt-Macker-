@@ -80,6 +80,7 @@ Use these unless the owner approves a change. Use the latest stable versions tha
 | Ads | `google_mobile_ads` + UMP consent |
 | Purchases | `in_app_purchase` (Play Billing Library 8+ required) |
 | Analytics / crashes | `firebase_core`, `firebase_analytics`, `firebase_crashlytics` |
+| Material / Cupertino widgets | `material_ui`, `cupertino_ui` (owner, Dec 2026). `package:flutter/material.dart` is deprecated since Flutter 3.47: import `package:material_ui/material_ui.dart` |
 | Prefs (small flags only) | `shared_preferences` |
 | Testing | `flutter_test`, `mocktail` |
 | App icon / splash (dev only) | `flutter_launcher_icons`, `flutter_native_splash`, run by `scripts/branding.sh` |
@@ -106,7 +107,7 @@ View (widgets)  →  ViewModel (Riverpod Notifier)  →  Repository (interface) 
 
 ### 3.1 Layer rules (strict)
 - **View** (`presentation/views`, `presentation/widgets`): only UI. Reads state from a ViewModel provider, sends user intents to it. No business logic, no database calls, no calculations, no `try/catch` around data calls.
-- **ViewModel** (`presentation/view_models`): a Riverpod `Notifier`/`AsyncNotifier` per screen. Holds screen state (a `freezed` state class), validates input, calls repositories and domain logic, exposes intents as methods (`addItem()`, `save()`). **Never** imports `package:flutter/material.dart` or takes a `BuildContext`.
+- **ViewModel** (`presentation/view_models`): a Riverpod `Notifier`/`AsyncNotifier` per screen. Holds screen state (a `freezed` state class), validates input, calls repositories and domain logic, exposes intents as methods (`addItem()`, `save()`). **Never** imports `package:material_ui/material_ui.dart` (or the old `package:flutter/material.dart`) or takes a `BuildContext`.
 - **Domain** (`domain/`): models (entities) and pure logic (e.g. `InvoiceCalculator`), plus repository **interfaces**. Pure Dart, no Flutter, no Drift. 100% unit tested.
 - **Data** (`data/`): repository implementations, Drift tables/DAOs, mappers between DB rows and domain models, file/PDF/share services.
 - Dependencies point inward only: View → ViewModel → Domain ← Data. Domain never imports Data or Flutter.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A rounded outline that keeps the floating label inside the field,
 /// instead of cutting it into the top edge like [OutlineInputBorder].

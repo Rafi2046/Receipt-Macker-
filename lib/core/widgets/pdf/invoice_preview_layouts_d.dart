@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'invoice_preview_premium.dart';
 import 'invoice_preview_sample.dart';

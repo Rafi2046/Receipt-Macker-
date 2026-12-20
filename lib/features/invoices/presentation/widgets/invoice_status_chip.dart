@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/widgets/display/status_chip.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/pdf/canvas/art_tones.dart';
 import '../../services/pdf/canvas/canvas_design.dart';

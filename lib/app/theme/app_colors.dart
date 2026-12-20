@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic colors. Brand: a deep vermilion coral, used sparingly as the
 /// accent, with gold for Pro. Overdue uses its own red, never the brand.

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:receipt_maker/core/widgets/layout/app_nav_bar.dart';
 import 'package:receipt_maker/core/widgets/layout/nav_bar_create_button.dart';
 import 'package:receipt_maker/core/widgets/layout/nav_bar_tab.dart';

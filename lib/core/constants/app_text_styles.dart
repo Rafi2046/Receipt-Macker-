@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Type scale. Registered in ThemeData.textTheme; colors come from the theme.
 ///

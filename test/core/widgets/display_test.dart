@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:receipt_maker/app/theme/app_colors.dart';
 import 'package:receipt_maker/core/widgets/display/amount_text.dart';
 import 'package:receipt_maker/core/widgets/display/avatar_initials.dart';

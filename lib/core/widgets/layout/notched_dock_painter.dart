@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paints the dock: a pill with a smooth notch cut into the top centre,
 /// where the create button floats.
