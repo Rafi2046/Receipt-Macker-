@@ -7,6 +7,7 @@ abstract final class CanvasArtsBold {
   static const CanvasDesign prism = CanvasDesign(
     skeleton: CanvasSkeleton.band,
     headHeightMm: 46,
+    marginBottomMm: 30,
     shapes: [
       ArtShape.path(
         'M0 0 L1000 0 L1000 220 L0 280 Z',
@@ -29,7 +30,7 @@ abstract final class CanvasArtsBold {
         tone: ArtTone.mist,
         opacity: 0.75,
       ),
-      ArtShape.path('M1000 1230 L1000 1414 L740 1414 Z', tone: ArtTone.accent),
+      ArtShape.path('M1000 1260 L1000 1414 L780 1414 Z', tone: ArtTone.accent),
       ArtShape.path(
         'M0 1414 L0 1290 L190 1414 Z',
         tone: ArtTone.pair,
@@ -80,6 +81,7 @@ abstract final class CanvasArtsBold {
   static const CanvasDesign peak = CanvasDesign(
     skeleton: CanvasSkeleton.band,
     headHeightMm: 42,
+    marginBottomMm: 34,
     shapes: [
       ArtShape.path(
         'M0 0 L1000 0 L1000 249 L860 219 L740 269 L600 214 L460 284 '
@@ -100,13 +102,13 @@ abstract final class CanvasArtsBold {
         firstPageOnly: true,
       ),
       ArtShape.path(
-        'M0 1414 L0 1330 L150 1280 L300 1350 L480 1262 L650 1340 L820 1272 '
-        'L1000 1330 L1000 1414 Z',
+        'M0 1414 L0 1376 L150 1354 L300 1385 L480 1346 L650 1381 L820 1350 '
+        'L1000 1376 L1000 1414 Z',
         tone: ArtTone.mist,
         opacity: 0.9,
       ),
       ArtShape.path(
-        'M0 1414 L0 1370 L200 1330 L380 1390 L560 1320 L760 1385 L1000 1345 '
+        'M0 1414 L0 1394 L200 1376 L380 1403 L560 1372 L760 1401 L1000 1383 '
         'L1000 1414 Z',
         tone: ArtTone.accent,
         opacity: 0.35,

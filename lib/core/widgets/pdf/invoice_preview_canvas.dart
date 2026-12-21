@@ -45,7 +45,7 @@ class InvoicePreviewCanvas extends StatelessWidget {
             side,
             design.marginTopMm * _perMm,
             side,
-            design.marginBottomMm * _perMm * 0.6,
+            design.marginBottomMm * _perMm,
           ),
           child: _Content(
             colors: colors,

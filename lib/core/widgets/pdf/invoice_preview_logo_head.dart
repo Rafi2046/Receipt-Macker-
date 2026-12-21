@@ -73,7 +73,7 @@ class InvoicePreviewLogoHead extends StatelessWidget {
                     side,
                     _gap,
                     side,
-                    design.marginBottomMm * _perMm * 0.6,
+                    design.marginBottomMm * _perMm,
                   ),
                   child: body,
                 ),

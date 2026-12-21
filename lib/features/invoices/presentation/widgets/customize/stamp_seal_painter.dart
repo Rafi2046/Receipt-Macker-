@@ -11,10 +11,14 @@ class StampSealPainter extends CustomPainter {
     required this.label,
     required this.color,
     required this.textStyle,
+    this.backing,
   });
 
   final String label;
   final Color color;
+
+  /// White disc behind the seal on dark-page designs, as the PDF draws it.
+  final Color? backing;
 
   /// The app's bold title style; only its family is used, sizes come from
   /// the seal.
@@ -34,6 +38,13 @@ class StampSealPainter extends CustomPainter {
       ..save()
       ..translate(size.width / 2, size.height / 2)
       ..rotate(_tilt);
+    if (backing case final paper?) {
+      canvas.drawCircle(
+        Offset.zero,
+        99 * u,
+        Paint()..color = paper.withValues(alpha: paper.a * _opacity),
+      );
+    }
     _rings(canvas, u, ink);
     final arcSize = (text.characters.length > 10 ? 9 : 11) * u;
     _arc(canvas, text, 64 * u, arcSize, ink, top: true);
@@ -106,7 +117,10 @@ class StampSealPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(StampSealPainter old) =>
-      old.label != label || old.color != color || old.textStyle != textStyle;
+      old.label != label ||
+      old.color != color ||
+      old.backing != backing ||
+      old.textStyle != textStyle;
 }
 
 extension on TextPainter {

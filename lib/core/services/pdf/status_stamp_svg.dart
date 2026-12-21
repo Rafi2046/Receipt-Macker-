@@ -54,6 +54,8 @@ abstract final class StatusStampSvg {
   static String _mm(double v) => '${v.toStringAsFixed(2)}mm';
 
   /// Circular seal tinted with `currentColor` (the stamp ink, set in CSS).
+  /// Its white backing disc stays invisible unless a dark-page template
+  /// shows it (`.qb-stamp-backing { opacity: 1; }`), so any ink reads.
   static String svg(String label) {
     final t = _escape.convert(label.trim().toUpperCase());
     // Long labels (e.g. Partially paid / Bangla) need a smaller center size.
@@ -71,6 +73,7 @@ abstract final class StatusStampSvg {
     <path id="qb-stamp-top" d="M 36,100 A 64,64 0 0 1 164,100" fill="none"/>
     <path id="qb-stamp-bot" d="M 164,100 A 64,64 0 0 1 36,100" fill="none"/>
   </defs>
+  <circle class="qb-stamp-backing" cx="100" cy="100" r="99" fill="#FFFFFF" opacity="0"/>
   <g fill="none" stroke="currentColor" filter="url(#qb-stamp-distress)">
     <circle cx="100" cy="100" r="92" stroke-width="3"/>
     <circle cx="100" cy="100" r="84" stroke-width="1.5"/>

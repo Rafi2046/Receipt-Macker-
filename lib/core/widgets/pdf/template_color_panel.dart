@@ -7,14 +7,16 @@ import '../../services/pdf/pdf_template.dart';
 import '../../utils/extensions/l10n_extension.dart';
 import 'accent_color_row.dart';
 
-/// Bottom panel of the template catalog: the invoice color, picked right
-/// where the design is picked. It applies to every document.
+/// Bottom panel of the design screen: the invoice color, picked right
+/// where the design is picked, and an optional [footer] (the action
+/// button). The color applies to every document.
 class TemplateColorPanel extends StatelessWidget {
   const TemplateColorPanel({
     required this.selectedHex,
     required this.template,
     required this.onSelected,
     this.logoHex,
+    this.footer,
     super.key,
   });
 
@@ -22,6 +24,7 @@ class TemplateColorPanel extends StatelessWidget {
   final PdfTemplate template;
   final String? logoHex;
   final ValueChanged<String> onSelected;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +75,16 @@ class TemplateColorPanel extends StatelessWidget {
                   onSelected: onSelected,
                 ),
               ),
+              if (footer case final footer?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.pagePadding,
+                    AppSpacing.sm,
+                    AppSpacing.pagePadding,
+                    0,
+                  ),
+                  child: footer,
+                ),
             ],
           ),
         ),

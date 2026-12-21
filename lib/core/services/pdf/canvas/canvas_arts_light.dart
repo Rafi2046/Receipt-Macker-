@@ -12,19 +12,19 @@ abstract final class CanvasArtsLight {
         'M0 0 L280 0 C150 260 330 560 170 860 C60 1080 240 1270 150 1414 '
         'L0 1414 Z',
         tone: ArtTone.accent,
-        opacity: 0.16,
+        opacity: 0.11,
       ),
       ArtShape.path(
         'M0 0 L170 0 C320 300 70 580 230 870 C330 1090 80 1260 90 1414 '
         'L0 1414 Z',
         tone: ArtTone.pair,
-        opacity: 0.22,
+        opacity: 0.14,
       ),
       ArtShape.path(
         'M0 0 L70 0 C220 420 10 720 110 1010 C170 1210 30 1350 50 1414 '
         'L0 1414 Z',
         tone: ArtTone.deep,
-        opacity: 0.12,
+        opacity: 0.08,
       ),
       ArtShape.path(
         'M1000 1414 L1000 1120 C900 1210 830 1320 690 1414 Z',
@@ -62,19 +62,21 @@ abstract final class CanvasArtsLight {
     ],
   );
 
-  /// Folded triangles in the top-right and bottom-left corners.
+  /// Folded triangles in the top-right and bottom-left corners, kept
+  /// clear of the dates and the last rows by the margins.
   static const CanvasDesign corner = CanvasDesign(
     skeleton: CanvasSkeleton.sheet,
-    marginTopMm: 22,
+    marginTopMm: 30,
     marginSideMm: 18,
+    marginBottomMm: 30,
     shapes: [
-      ArtShape.path('M1000 0 L1000 240 L760 0 Z', tone: ArtTone.accent),
-      ArtShape.path('M1000 0 L1000 140 L860 0 Z', tone: ArtTone.deep),
-      ArtShape.path('M760 0 L790 0 L1000 210 L1000 240 Z', tone: ArtTone.pair),
-      ArtShape.path('M0 1414 L0 1174 L240 1414 Z', tone: ArtTone.accent),
-      ArtShape.path('M0 1414 L0 1274 L140 1414 Z', tone: ArtTone.deep),
+      ArtShape.path('M1000 0 L1000 160 L840 0 Z', tone: ArtTone.accent),
+      ArtShape.path('M1000 0 L1000 95 L905 0 Z', tone: ArtTone.deep),
+      ArtShape.path('M840 0 L862 0 L1000 138 L1000 160 Z', tone: ArtTone.pair),
+      ArtShape.path('M0 1414 L0 1254 L160 1414 Z', tone: ArtTone.accent),
+      ArtShape.path('M0 1414 L0 1319 L95 1414 Z', tone: ArtTone.deep),
       ArtShape.path(
-        'M0 1174 L0 1204 L210 1414 L240 1414 Z',
+        'M0 1254 L0 1276 L138 1414 L160 1414 Z',
         tone: ArtTone.pair,
       ),
     ],
@@ -83,6 +85,7 @@ abstract final class CanvasArtsLight {
   /// Soft overlapping bubbles at the edges.
   static const CanvasDesign bubble = CanvasDesign(
     skeleton: CanvasSkeleton.sheet,
+    marginBottomMm: 30,
     shapes: [
       ArtShape.circle(1040, -30, 290, tone: ArtTone.accent, opacity: 0.12),
       ArtShape.circle(880, -30, 95, tone: ArtTone.pair, opacity: 0.25),
@@ -95,11 +98,11 @@ abstract final class CanvasArtsLight {
         stroke: 5,
       ),
       ArtShape.circle(-70, 1470, 340, tone: ArtTone.accent, opacity: 0.12),
-      ArtShape.circle(230, 1340, 80, tone: ArtTone.pair, opacity: 0.32),
+      ArtShape.circle(210, 1400, 70, tone: ArtTone.pair, opacity: 0.32),
       ArtShape.circle(
-        960,
-        1330,
-        130,
+        1000,
+        1414,
+        120,
         tone: ArtTone.accent,
         opacity: 0.35,
         stroke: 6,
@@ -110,19 +113,22 @@ abstract final class CanvasArtsLight {
   /// Honeycomb outlines fading out of two corners.
   static final CanvasDesign hive = CanvasDesign(
     skeleton: CanvasSkeleton.sheet,
-    marginTopMm: 24,
+    marginTopMm: 30,
+    marginBottomMm: 34,
     shapes: [
       ...ArtPatterns.honeycomb(
-        cx: 1000,
+        cx: 1020,
         cy: -60,
-        radius: 300,
+        radius: 175,
         tone: ArtTone.accent,
+        strength: 1.8,
       ),
       ...ArtPatterns.honeycomb(
-        cx: 0,
-        cy: 1414,
-        radius: 340,
+        cx: -20,
+        cy: 1434,
+        radius: 158,
         tone: ArtTone.deep,
+        strength: 1.8,
       ),
       ArtShape.path(
         ArtPatterns.hexagon(972, 28, 30),
@@ -164,20 +170,24 @@ abstract final class CanvasArtsLight {
   /// Dots shrinking out of the top-right and bottom-left corners.
   static final CanvasDesign halftone = CanvasDesign(
     skeleton: CanvasSkeleton.sheet,
-    marginTopMm: 24,
+    marginTopMm: 30,
+    marginBottomMm: 30,
     shapes: [
       ...ArtPatterns.halftone(
         cx: 1000,
-        cy: -40,
-        radius: 250,
+        cy: 0,
+        radius: 150,
+        step: 25,
+        opacity: 0.8,
         tone: ArtTone.accent,
       ),
       ...ArtPatterns.halftone(
         cx: 0,
         cy: 1414,
-        radius: 300,
+        radius: 150,
+        step: 25,
+        opacity: 0.85,
         tone: ArtTone.pair,
-        opacity: 0.7,
       ),
     ],
   );
@@ -216,6 +226,7 @@ abstract final class CanvasArtsLight {
   static final CanvasDesign lattice = CanvasDesign(
     skeleton: CanvasSkeleton.sheet,
     marginTopMm: 24,
+    marginBottomMm: 30,
     shapes: [
       ArtShape.path(
         [for (var i = 0; i < 7; i++) 'M${i * 26} 0 L0 ${i * 26}'].join(' '),
@@ -225,7 +236,7 @@ abstract final class CanvasArtsLight {
       ),
       ArtShape.path(
         [
-          for (var i = 0; i < 16; i++)
+          for (var i = 0; i < 8; i++)
             'M1000 ${1414 - i * 26} L${1000 - i * 26} 1414',
         ].join(' '),
         tone: ArtTone.deep,

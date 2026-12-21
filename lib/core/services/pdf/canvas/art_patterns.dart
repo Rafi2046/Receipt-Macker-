@@ -25,6 +25,7 @@ abstract final class ArtPatterns {
     required double radius,
     required ArtTone tone,
     double cell = 46,
+    double strength = 1,
     bool firstPageOnly = false,
   }) {
     final shapes = <ArtShape>[];
@@ -40,8 +41,11 @@ abstract final class ArtPatterns {
           ArtShape.path(
             hexagon(x, y, cell * 0.92),
             tone: tone,
-            stroke: 2.2,
-            opacity: 0.32 * (1 - dist / radius) + 0.06,
+            stroke: 2.2 * strength.clamp(1, 1.5),
+            opacity: ((0.32 * (1 - dist / radius) + 0.06) * strength).clamp(
+              0,
+              1,
+            ),
             firstPageOnly: firstPageOnly,
           ),
         );

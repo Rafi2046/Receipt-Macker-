@@ -64,5 +64,6 @@ html, body { background: transparent; }
 .cv .sign-line { border-top-color: rgba(255, 255, 255, 0.5); }
 .cv .logo { background: #FFFFFF; padding: 1.5mm; border-radius: 2mm; }
 .cv .items th { background: ${PdfPalette.brand}; }
+.qb-stamp-backing { opacity: 1; }
 ''';
 }

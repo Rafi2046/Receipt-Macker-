@@ -19,11 +19,12 @@ import 'pdf_template_labels.dart';
 import 'pro_gate_sheet.dart';
 import 'template_catalog_tile.dart';
 import 'template_category_chips.dart';
-import 'template_color_panel.dart';
+import 'template_design_view.dart';
 
-/// Full-screen picker for the document design: one card per layout, all
-/// painted in the chosen invoice color, with the color row at the bottom.
-/// Returns the layout and color together when the user saves.
+/// Full-screen gallery of document designs: one card per layout, the
+/// current one in the invoice color and the rest in their own. Tapping a
+/// card opens it large ([TemplateDesignView]) to pick its color; "Use
+/// this design" there returns the layout and color together.
 class TemplateCatalogPicker extends ConsumerStatefulWidget {
   const TemplateCatalogPicker({
     required this.selectedLayout,
@@ -37,10 +38,10 @@ class TemplateCatalogPicker extends ConsumerStatefulWidget {
   final String? selectedAccentHex;
   final bool isPro;
 
-  /// The logo's main color, offered first in the color row.
+  /// The logo's main color, offered first in the design's color row.
   final String? logoAccentHex;
 
-  /// Opens the picker. Returns the chosen layout and color, or null if
+  /// Opens the gallery. Returns the chosen layout and color, or null if
   /// cancelled.
   static Future<PdfTemplateCatalogEntry?> open(
     BuildContext context, {
@@ -67,20 +68,12 @@ class TemplateCatalogPicker extends ConsumerStatefulWidget {
 }
 
 class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
-  late PdfTemplateCategory _category;
-  late PdfTemplate _layout;
-  late String _accentHex;
-
-  @override
-  void initState() {
-    super.initState();
-    _layout = widget.selectedLayout;
-    _accentHex = widget.selectedAccentHex ?? BrandSwatch.coral.hex;
-    _category = PdfTemplateCatalog.resolve(
-      layout: _layout,
-      accentHex: _accentHex,
-    ).category;
-  }
+  late final String _accentHex =
+      widget.selectedAccentHex ?? BrandSwatch.coral.hex;
+  late PdfTemplateCategory _category = PdfTemplateCatalog.resolve(
+    layout: widget.selectedLayout,
+    accentHex: _accentHex,
+  ).category;
 
   /// A Pro design a free user may not use yet. The one opened with a
   /// rewarded ad counts as unlocked.
@@ -90,33 +83,44 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
     adUnlockedId: ref.read(appPreferencesProvider).adUnlockedTemplate,
   );
 
-  Future<void> _onTap(PdfTemplate layout) async {
-    if (_locked(layout)) {
-      final l10n = context.l10n;
-      final earned = await ProGateSheet.show(
-        context,
-        title: l10n.templateProTitle,
-        body: l10n.templateProBody,
-        watchAd: ref.read(rewardedAdPresenterProvider).showForReward,
-      );
-      if (!earned || !mounted) return;
-      await TemplateChoice.unlockWithAd(
-        ref.read(appPreferencesProvider),
-        layout,
-      );
-      if (!mounted) return;
-    }
-    setState(() => _layout = layout);
+  /// The Pro gate, asked when "Use this design" is tapped.
+  Future<bool> _canUse(PdfTemplate layout) async {
+    if (!_locked(layout)) return true;
+    final l10n = context.l10n;
+    final earned = await ProGateSheet.show(
+      context,
+      title: l10n.templateProTitle,
+      body: l10n.templateProBody,
+      watchAd: ref.read(rewardedAdPresenterProvider).showForReward,
+    );
+    if (!earned) return false;
+    await TemplateChoice.unlockWithAd(ref.read(appPreferencesProvider), layout);
+    return true;
   }
 
-  void _save() => Navigator.of(context).pop(
-    PdfTemplateCatalogEntry(
-      id: '${_layout.id}_${_accentHex.replaceAll('#', '').toLowerCase()}',
-      layout: _layout,
-      accentHex: _accentHex,
-      category: _category,
-    ),
-  );
+  /// Opens [entry] large, starting in the color its card shows.
+  Future<void> _open(PdfTemplateCatalogEntry entry) async {
+    final layout = entry.layout;
+    final hex = await TemplateDesignView.open(
+      context,
+      layout: layout,
+      initialAccentHex: layout == widget.selectedLayout
+          ? _accentHex
+          : entry.accentHex,
+      premium: layout.requiresPro && !widget.isPro,
+      canUse: () => _canUse(layout),
+      logoAccentHex: widget.logoAccentHex,
+    );
+    if (hex == null || !mounted) return;
+    Navigator.of(context).pop(
+      PdfTemplateCatalogEntry(
+        id: '${layout.id}_${hex.replaceAll('#', '').toLowerCase()}',
+        layout: layout,
+        accentHex: hex,
+        category: _category,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,24 +128,6 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
     final colors = context.appColors;
     return AppScaffold(
       title: l10n.templateCatalogTitle,
-      actions: [
-        TextButton(
-          onPressed: _save,
-          child: Text(
-            l10n.save,
-            style: context.textStyles.labelLarge?.copyWith(
-              color: colors.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-      bottomBar: TemplateColorPanel(
-        selectedHex: _accentHex,
-        template: _layout,
-        logoHex: widget.logoAccentHex,
-        onSelected: (hex) => setState(() => _accentHex = hex),
-      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -153,10 +139,10 @@ class _TemplateCatalogPickerState extends ConsumerState<TemplateCatalogPicker> {
           Expanded(
             child: _LayoutGrid(
               category: _category,
-              selected: _layout,
+              selected: widget.selectedLayout,
               accent: colorFromHex(_accentHex, fallback: colors.primary),
               isPro: widget.isPro,
-              onTap: _onTap,
+              onTap: _open,
             ),
           ),
         ],
@@ -178,7 +164,7 @@ class _LayoutGrid extends StatelessWidget {
   final PdfTemplate selected;
   final Color accent;
   final bool isPro;
-  final ValueChanged<PdfTemplate> onTap;
+  final ValueChanged<PdfTemplateCatalogEntry> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -200,15 +186,24 @@ class _LayoutGrid extends StatelessWidget {
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
-        final layout = items[index].layout;
+        final entry = items[index];
+        final layout = entry.layout;
+        final isSelected = layout == selected;
         return TemplateCatalogTile(
           title: context.l10n.templateName(layout),
-          selected: layout == selected,
+          selected: isSelected,
           // Pro users own every design, so they see no marks.
           premium: layout.requiresPro && !isPro,
-          accent: accent,
+          // The current design shows the invoice color; the rest show
+          // their own, which their design screen starts in.
+          accent: isSelected
+              ? accent
+              : colorFromHex(
+                  entry.accentHex,
+                  fallback: context.appColors.primary,
+                ),
           layout: layout,
-          onTap: () => onTap(layout),
+          onTap: () => onTap(entry),
         );
       },
     );

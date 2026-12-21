@@ -8,7 +8,9 @@ import '../../../../core/constants/app_bar_variant.dart';
 import '../../../../core/constants/app_durations.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/services/pdf/brand_swatch.dart';
+import '../../../../core/services/pdf/canvas/canvas_designs.dart';
 import '../../../../core/services/pdf/models/pdf_style.dart';
+import '../../../../core/services/pdf/pdf_palette.dart';
 import '../../../../core/services/pdf/pdf_template_catalog_entry.dart';
 import '../../../../core/services/purchases/purchase_providers.dart';
 import '../../../../core/utils/color_from_hex.dart';
@@ -124,6 +126,12 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                           BrandSwatch.coral.hex,
                       fallback: context.appColors.primary,
                     ),
+                    backing: CanvasDesigns.isDarkPage(state.template)
+                        ? colorFromHex(
+                            PdfPalette.paper,
+                            fallback: context.appColors.surface,
+                          )
+                        : null,
                     page: first,
                     paperMm: state.pageSize.paperMm,
                     x: state.style.stampX,

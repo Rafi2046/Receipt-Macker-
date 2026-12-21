@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:receipt_maker/core/services/pdf/canvas/canvas_designs.dart';
 import 'package:receipt_maker/core/services/pdf/models/pdf_document.dart';
 import 'package:receipt_maker/core/services/pdf/models/pdf_field.dart';
 import 'package:receipt_maker/core/services/pdf/models/pdf_line.dart';
@@ -58,6 +59,21 @@ void main() {
     expect(html, contains('>PAID</text>'));
     expect(html, contains('color: var(--qb-stamp-ink, var(--brand-accent))'));
     expect(html, contains('qb-stamp-topRight'));
+  });
+
+  test('dark-page designs show the white disc behind the seal', () {
+    final paid = doc().copyWith(
+      stamp: 'Paid',
+      stampPlacement: StampPlacement.auto,
+    );
+    const shown = '.qb-stamp-backing { opacity: 1; }';
+    for (final t in PdfTemplate.values) {
+      final html = render(paid, t);
+      expect(html, contains('class="qb-stamp-backing"'), reason: t.id);
+      expect(html.contains(shown), CanvasDesigns.isDarkPage(t), reason: t.id);
+    }
+    expect(CanvasDesigns.isDarkPage(PdfTemplate.nocturne), isTrue);
+    expect(CanvasDesigns.isDarkPage(PdfTemplate.classic), isFalse);
   });
 
   test('the seal ink is the stamp color, else the accent', () {

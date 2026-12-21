@@ -21,8 +21,12 @@ class StampPlacer extends StatefulWidget {
     required this.label,
     required this.color,
     required this.onPlaced,
+    this.backing,
     super.key,
   });
+
+  /// White disc behind the seal on dark-page designs.
+  final Color? backing;
 
   /// Paid, Unpaid…, in the PDF's language.
   final String label;
@@ -123,6 +127,7 @@ class _StampPlacerState extends State<StampPlacer> {
                               painter: StampSealPainter(
                                 label: widget.label,
                                 color: widget.color,
+                                backing: widget.backing,
                                 textStyle:
                                     context.textStyles.titleSmall ??
                                     const TextStyle(),

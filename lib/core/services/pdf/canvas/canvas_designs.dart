@@ -8,6 +8,10 @@ import 'canvas_design.dart';
 
 /// Which layouts are full-page art designs, and their art.
 abstract final class CanvasDesigns {
+  /// True for the designs printed on a dark page (Nocturne, Dusk,
+  /// Carbon), where the status seal gets a white backing.
+  static bool isDarkPage(PdfTemplate template) => of(template)?.isDark ?? false;
+
   /// The art of [template], or null when it is a plain HTML layout.
   static CanvasDesign? of(PdfTemplate template) => switch (template) {
     PdfTemplate.wave => CanvasArtsLight.wave,
