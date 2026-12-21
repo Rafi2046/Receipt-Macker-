@@ -9,9 +9,20 @@ void main() {
     expect(Initials.of(''), '');
   });
 
-  test('Bangla names keep whole letters', () {
+  test('Bangla names keep whole letters and conjuncts', () {
     expect(Initials.of('রহিম উদ্দিন'), 'রউ');
-    expect(Initials.of('ক্ষমা রায়'), 'ক্ষরা');
-    expect(Initials.of('শ্রাবন্তী'), 'শ্রা');
+    expect(Initials.of('ক্ষমা রায়'), 'ক্ষর');
+    expect(Initials.of('শ্রাবন্তী'), 'শ্র');
+  });
+
+  test('Bangla initials drop vowel signs and marks', () {
+    expect(Initials.of('ক্লায়েন্ট নেই'), 'ক্লন');
+    expect(Initials.of('কৌশিক চাঁদ'), 'কচ');
+    expect(Initials.of('সুমি'), 'স');
+    expect(Initials.of('ড়ুবি'), 'ড়');
+  });
+
+  test('a word that is only a mark keeps it rather than going blank', () {
+    expect(Initials.of('া'), 'া');
   });
 }

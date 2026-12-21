@@ -5,7 +5,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/display/amount_text.dart';
-import '../../../../core/widgets/display/avatar_initials.dart';
+import '../../../../core/widgets/display/client_avatar.dart';
 import '../../../../core/widgets/layout/app_card.dart';
 import '../view_models/invoice_list_state.dart';
 import 'invoice_status_chip.dart';
@@ -34,7 +34,7 @@ class InvoiceListTile extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.md,
         children: [
-          AvatarInitials(name: client),
+          ClientAvatar(name: s.clientName),
           Expanded(
             child: Column(
               spacing: AppSpacing.xs,

@@ -5,7 +5,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/display/amount_text.dart';
-import '../../../../core/widgets/display/avatar_initials.dart';
+import '../../../../core/widgets/display/client_avatar.dart';
 import '../../../../core/widgets/layout/app_card.dart';
 import '../../../invoices/presentation/widgets/invoice_status_chip.dart';
 import '../home_invoice.dart';
@@ -33,7 +33,7 @@ class HomeInvoiceRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AvatarInitials(name: client),
+          ClientAvatar(name: summary.clientName),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

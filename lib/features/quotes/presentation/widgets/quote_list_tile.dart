@@ -5,7 +5,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/display/amount_text.dart';
-import '../../../../core/widgets/display/avatar_initials.dart';
+import '../../../../core/widgets/display/client_avatar.dart';
 import '../../../../core/widgets/display/status_chip.dart';
 import '../../../../core/widgets/layout/app_card.dart';
 import '../../domain/logic/quote_status_resolver.dart';
@@ -58,7 +58,7 @@ class QuoteListTile extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.md,
         children: [
-          AvatarInitials(name: client),
+          ClientAvatar(name: summary.clientName),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
