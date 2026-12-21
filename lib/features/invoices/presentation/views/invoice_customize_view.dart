@@ -62,17 +62,13 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
   InvoicePdfViewModelProvider get _provider =>
       invoicePdfViewModelProvider(widget.invoiceId);
 
-  Future<void> _pick(PdfTemplateCatalogEntry entry) async {
-    final vm = ref.read(_provider.notifier);
-    await choosePdfTemplate(
-      context,
-      ref,
-      template: entry.layout,
-      setTemplate: vm.setTemplate,
-    );
-    if (!mounted || ref.read(_provider).template != entry.layout) return;
-    await vm.setBrandAccentColor(entry.accentHex);
-  }
+  /// Changes the layout only; the color stays (the Color tab sets it).
+  Future<void> _pick(PdfTemplateCatalogEntry entry) => choosePdfTemplate(
+    context,
+    ref,
+    template: entry.layout,
+    setTemplate: ref.read(_provider.notifier).setTemplate,
+  );
 
   /// Paid, Unpaid… in the PDF's language, for the live seal.
   String _stampLabel(String languageCode) {

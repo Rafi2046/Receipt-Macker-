@@ -43,12 +43,14 @@ class TemplateStudioSheet extends StatefulWidget {
     required bool isPro,
     required ValueChanged<PdfTemplate> onSelectTemplate,
     required ValueChanged<String> onSelectAccentHex,
+    String? logoAccentHex,
   }) async {
     final entry = await TemplateCatalogPicker.open(
       context,
       selectedLayout: selectedTemplate,
       selectedAccentHex: selectedAccentHex,
       isPro: isPro,
+      logoAccentHex: logoAccentHex,
     );
     if (entry == null || !context.mounted) return;
     onSelectTemplate(entry.layout);

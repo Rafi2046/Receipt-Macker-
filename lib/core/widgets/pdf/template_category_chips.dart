@@ -54,23 +54,26 @@ class _TemplateCategoryChipsState extends State<TemplateCategoryChips> {
           colors: [colors.textPrimary, colors.textPrimary.withValues(alpha: 0)],
           stops: [fadeStop.clamp(0, 1), 1],
         ).createShader(bounds),
-        child: ListView.separated(
+        // Built all at once (eight chips), so the selected one can scroll
+        // into view even when it starts off screen.
+        child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.only(
             left: AppSpacing.pagePadding,
             right: AppSpacing.pagePadding + AppSizes.chipRowFade,
           ),
-          itemCount: PdfTemplateCategory.values.length,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-          itemBuilder: (context, index) {
-            final category = PdfTemplateCategory.values[index];
-            return _Chip(
-              key: _keys[category],
-              category: category,
-              selected: category == widget.selected,
-              onTap: () => widget.onSelected(category),
-            );
-          },
+          child: Row(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final category in PdfTemplateCategory.values)
+                _Chip(
+                  key: _keys[category],
+                  category: category,
+                  selected: category == widget.selected,
+                  onTap: () => widget.onSelected(category),
+                ),
+            ],
+          ),
         ),
       ),
     );

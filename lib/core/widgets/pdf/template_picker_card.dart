@@ -13,19 +13,17 @@ import '../../services/service_providers.dart';
 import '../../utils/color_from_hex.dart';
 import '../../utils/extensions/l10n_extension.dart';
 import '../layout/app_card.dart';
-import '../layout/app_divider.dart';
-import 'accent_color_row.dart';
 import 'mini_layout_thumbnail.dart';
 import 'pdf_template_labels.dart';
 import 'template_catalog_picker.dart';
 
-/// The document design in an editor: the current template (opens the
-/// catalog) and the invoice color right under it. Both are stored in app
+/// The document design in an editor: the current template and its color.
+/// Tapping opens the catalog, where both are picked. They are stored in app
 /// preferences, so they apply to every document.
 class TemplatePickerCard extends ConsumerStatefulWidget {
   const TemplatePickerCard({this.logoAccentHex, super.key});
 
-  /// The logo's main color, offered first in the color row.
+  /// The logo's main color, offered first in the catalog's color row.
   final String? logoAccentHex;
 
   @override
@@ -51,6 +49,7 @@ class _TemplatePickerCardState extends ConsumerState<TemplatePickerCard> {
       selectedLayout: _layout,
       selectedAccentHex: _accentHex,
       isPro: ref.read(proStatusProvider),
+      logoAccentHex: widget.logoAccentHex,
     );
     if (entry == null || !mounted) return;
     await TemplateChoice.remember(prefs, entry.layout);
@@ -61,98 +60,57 @@ class _TemplatePickerCardState extends ConsumerState<TemplatePickerCard> {
     });
   }
 
-  Future<void> _setAccent(String hex) async {
-    setState(() => _accentHex = hex);
-    await ref.read(appPreferencesProvider).setBrandAccentColor(hex);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.appColors;
+    final accent = colorFromHex(_accentHex, fallback: colors.primary);
     return AppCard(
       padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: _openCatalog,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.md),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                children: [
-                  Icon(AppIcons.template, color: colors.textPrimary),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: _Title(
-                      title: l10n.editorTemplates,
-                      subtitle: l10n.templateName(_layout),
-                    ),
-                  ),
-                  MiniLayoutThumbnail(
-                    template: _layout,
-                    accentColor: colorFromHex(
-                      _accentHex,
-                      fallback: colors.primary,
-                    ),
-                    width: 44,
-                    height: 58,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(AppIcons.chevronRight, color: colors.textSecondary),
-                ],
-              ),
-            ),
-          ),
-          const AppDivider(spacing: 0),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.sm,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                Icon(AppIcons.palette, color: colors.textPrimary),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: _Title(
-                    title: l10n.accentColorTitle,
-                    subtitle: l10n.accentColorHint,
-                  ),
+      child: InkWell(
+        onTap: _openCatalog,
+        borderRadius: AppRadius.card,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Row(
+            children: [
+              Icon(AppIcons.template, color: colors.textPrimary),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _Title(
+                  title: l10n.editorTemplates,
+                  subtitle: l10n.templateName(_layout),
+                  accent: accent,
                 ),
-              ],
-            ),
+              ),
+              MiniLayoutThumbnail(
+                template: _layout,
+                accentColor: accent,
+                width: 44,
+                height: 58,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(AppIcons.chevronRight, color: colors.textSecondary),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              0,
-              AppSpacing.sm,
-              AppSpacing.sm,
-            ),
-            child: AccentColorRow(
-              selectedHex: _accentHex,
-              template: _layout,
-              logoHex: widget.logoAccentHex,
-              onSelected: _setAccent,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _Title extends StatelessWidget {
-  const _Title({required this.title, required this.subtitle});
+  const _Title({
+    required this.title,
+    required this.subtitle,
+    required this.accent,
+  });
 
   final String title;
   final String subtitle;
+
+  /// The invoice color, shown as a dot before the template name.
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -165,11 +123,29 @@ class _Title extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        Text(
-          subtitle,
-          style: context.textStyles.bodySmall?.copyWith(
-            color: context.appColors.textSecondary,
-          ),
+        Row(
+          spacing: AppSpacing.xs,
+          children: [
+            Container(
+              width: AppSpacing.md,
+              height: AppSpacing.md,
+              decoration: BoxDecoration(
+                color: accent,
+                shape: BoxShape.circle,
+                border: Border.all(color: context.appColors.border),
+              ),
+            ),
+            Flexible(
+              child: Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.textStyles.bodySmall?.copyWith(
+                  color: context.appColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );

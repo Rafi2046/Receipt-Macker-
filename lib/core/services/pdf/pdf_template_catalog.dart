@@ -39,6 +39,23 @@ abstract final class PdfTemplateCatalog {
     PdfTemplateCategory category,
   ) => entries.where((e) => e.category == category).toList(growable: false);
 
+  /// One card per layout for the picker, in gallery order. Each carries its
+  /// first curated color; the picker repaints them in the chosen color.
+  static List<PdfTemplateCatalogEntry> layoutsByCategory(
+    PdfTemplateCategory category,
+  ) {
+    final seen = <PdfTemplate>{};
+    return [
+      for (final entry in byCategory(category))
+        if (seen.add(entry.layout)) entry,
+    ];
+  }
+
+  /// Every layout in the gallery, once. Any layout takes any color.
+  static Set<PdfTemplate> get layouts => {
+    for (final entry in entries) entry.layout,
+  };
+
   static PdfTemplateCatalogEntry? findById(String id) {
     for (final e in entries) {
       if (e.id == id) return e;

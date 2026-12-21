@@ -13,13 +13,15 @@ enum CustomizeTab {
   signature,
   stamp;
 
-  /// Shows a list that needs a fixed-height panel to scroll in.
+  /// Shows a list that needs a fixed-height panel to scroll in. Templates
+  /// scroll only sideways, so the panel takes their height (names included,
+  /// at any font size).
   bool get scrolls => switch (this) {
+    CustomizeTab.fontSize || CustomizeTab.options || CustomizeTab.stamp => true,
     CustomizeTab.templates ||
-    CustomizeTab.fontSize ||
-    CustomizeTab.options ||
-    CustomizeTab.stamp => true,
-    CustomizeTab.color || CustomizeTab.logo || CustomizeTab.signature => false,
+    CustomizeTab.color ||
+    CustomizeTab.logo ||
+    CustomizeTab.signature => false,
   };
 
   IconData get icon => switch (this) {

@@ -10,9 +10,9 @@ void main() {
   final otherPro = PdfTemplate.values.lastWhere((t) => t.requiresPro);
   final free = PdfTemplate.values.firstWhere((t) => !t.requiresPro);
 
-  test('ten designs are free and the gallery holds hundreds', () {
-    expect(FreePlan.freeDesignCount, 10);
-    expect(FreePlan.designCount, greaterThan(300));
+  test('designs count layouts, since any layout takes any color', () {
+    expect(FreePlan.freeDesignCount, 3);
+    expect(FreePlan.designCount, 55);
   });
 
   test('a free user may use only the Pro template opened with an ad', () {

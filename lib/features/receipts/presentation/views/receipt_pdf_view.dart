@@ -136,6 +136,7 @@ class ReceiptPdfView extends ConsumerWidget {
           selectedTemplate: state.template,
           selectedAccentHex: state.brandAccentColor,
           isPro: ref.read(proStatusProvider),
+          logoAccentHex: ref.read(logoAccentHexProvider).value,
           onSelectTemplate: (template) => choosePdfTemplate(
             context,
             ref,

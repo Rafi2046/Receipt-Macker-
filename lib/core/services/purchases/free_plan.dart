@@ -25,10 +25,10 @@ abstract final class FreePlan {
   static bool showPdfFooter({required bool isPro}) =>
       AppConstants.freeShowsPdfFooter && !isPro;
 
-  /// How many designs (layout and color pairs) the gallery holds, and how
-  /// many of them are free.
-  static int get designCount => PdfTemplateCatalog.entries.length;
+  /// How many designs (layouts, each in any color) the gallery holds, and
+  /// how many of them are free.
+  static int get designCount => PdfTemplateCatalog.layouts.length;
 
   static int get freeDesignCount =>
-      PdfTemplateCatalog.entries.where((e) => !e.requiresPro).length;
+      PdfTemplateCatalog.layouts.where((layout) => !layout.requiresPro).length;
 }
