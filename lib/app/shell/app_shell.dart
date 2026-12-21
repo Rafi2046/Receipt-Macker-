@@ -61,8 +61,8 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         // Pages show their own snackbars. Without this messenger the shell
         // scaffold would draw them over a Save bar.
-        // The page runs down to the dock; the create button and its
-        // cradle rise over the page, which shows on both sides of them.
+        // The page runs down to the dock; the top half of the create
+        // button rises over the page, which shows on both sides of it.
         body: Stack(
           children: [
             Padding(
