@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'pdf_stamp_color.dart';
+
+export 'pdf_stamp_color.dart';
+
 /// Text size of the whole PDF.
 enum PdfFontScale {
   small(0.9),
@@ -67,6 +71,7 @@ class PdfStyle {
     this.stampX = defaultStampX,
     this.stampY = defaultStampY,
     this.stampSize = PdfStampSize.medium,
+    this.stampColor = PdfStampColor.auto,
   });
 
   static const double defaultStampX = 0.5;
@@ -93,6 +98,11 @@ class PdfStyle {
           map['stampSize'],
           PdfStampSize.medium,
         ),
+        stampColor: pick(
+          PdfStampColor.values,
+          map['stampColor'],
+          PdfStampColor.auto,
+        ),
         hidden: {
           for (final name in (map['hidden'] as List?) ?? const [])
             ...PdfPart.values.where((p) => p.name == name),
@@ -117,10 +127,11 @@ class PdfStyle {
   final double stampX;
   final double stampY;
   final PdfStampSize stampSize;
+  final PdfStampColor stampColor;
 
   bool shows(PdfPart part) => !hidden.contains(part);
 
-  /// Equal apart from the seal (shown, position, size).
+  /// Equal apart from the seal (shown, position, size, color).
   bool sameExceptStamp(PdfStyle other) =>
       other.fontScale == fontScale &&
       other.logoSize == logoSize &&
@@ -140,6 +151,7 @@ class PdfStyle {
     double? stampX,
     double? stampY,
     PdfStampSize? stampSize,
+    PdfStampColor? stampColor,
   }) => PdfStyle(
     fontScale: fontScale ?? this.fontScale,
     logoSize: logoSize ?? this.logoSize,
@@ -147,6 +159,7 @@ class PdfStyle {
     stampX: stampX ?? this.stampX,
     stampY: stampY ?? this.stampY,
     stampSize: stampSize ?? this.stampSize,
+    stampColor: stampColor ?? this.stampColor,
   );
 
   String toJson() => jsonEncode({
@@ -156,6 +169,7 @@ class PdfStyle {
     'stampX': stampX,
     'stampY': stampY,
     'stampSize': stampSize.name,
+    'stampColor': stampColor.name,
   });
 
   @override
@@ -166,6 +180,7 @@ class PdfStyle {
       other.stampX == stampX &&
       other.stampY == stampY &&
       other.stampSize == stampSize &&
+      other.stampColor == stampColor &&
       other.hidden.length == hidden.length &&
       other.hidden.containsAll(hidden);
 
@@ -176,6 +191,7 @@ class PdfStyle {
     stampX,
     stampY,
     stampSize,
+    stampColor,
     Object.hashAllUnordered(hidden),
   );
 }

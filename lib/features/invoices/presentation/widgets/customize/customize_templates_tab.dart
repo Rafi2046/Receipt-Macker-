@@ -44,6 +44,28 @@ class _CustomizeTemplatesTabState extends State<CustomizeTemplatesTab> {
     accentHex: widget.accentHex,
   ).category;
 
+  // Keys for the selected pill and design, so both start in view even when
+  // they sit past the right edge.
+  final Map<PdfTemplateCategory, GlobalKey> _pillKeys = {
+    for (final category in PdfTemplateCategory.values) category: GlobalKey(),
+  };
+  final GlobalKey _selectedKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reveal(_pillKeys[_category]);
+      _reveal(_selectedKey);
+    });
+  }
+
+  void _reveal(GlobalKey? key) {
+    final target = key?.currentContext;
+    if (target == null || !target.mounted) return;
+    Scrollable.ensureVisible(target, alignment: 0.5);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -62,6 +84,7 @@ class _CustomizeTemplatesTabState extends State<CustomizeTemplatesTab> {
             children: [
               for (final c in PdfTemplateCategory.values)
                 FilterPill(
+                  key: _pillKeys[c],
                   label: l10n.templateCategoryName(c),
                   selected: c == _category,
                   onTap: () => setState(() => _category = c),
@@ -82,6 +105,7 @@ class _CustomizeTemplatesTabState extends State<CustomizeTemplatesTab> {
             children: [
               for (final entry in entries)
                 _StripItem(
+                  key: entry.layout == widget.template ? _selectedKey : null,
                   entry: entry,
                   selected: entry.layout == widget.template,
                   // Every layout is shown in the invoice's own color.
@@ -106,6 +130,7 @@ class _StripItem extends StatelessWidget {
     required this.accentHex,
     required this.premium,
     required this.onTap,
+    super.key,
   });
 
   static const double thumbWidth = 84;

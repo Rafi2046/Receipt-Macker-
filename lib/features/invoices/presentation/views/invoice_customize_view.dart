@@ -19,6 +19,7 @@ import '../../../../core/widgets/pdf/choose_pdf_template.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../business_profile/business_profile.dart';
 import '../../domain/models/invoice_status.dart';
+import '../../invoice_stamp_ink.dart';
 import '../../invoice_stamp_label.dart';
 import '../view_models/invoice_detail_view_model.dart';
 import '../view_models/invoice_pdf_view_model.dart';
@@ -70,15 +71,16 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
     setTemplate: ref.read(_provider.notifier).setTemplate,
   );
 
+  InvoiceStatus get _status =>
+      ref
+          .watch(invoiceDetailViewModelProvider(widget.invoiceId))
+          .value
+          ?.status ??
+      InvoiceStatus.sent;
+
   /// Paid, Unpaid… in the PDF's language, for the live seal.
-  String _stampLabel(String languageCode) {
-    final status = ref
-        .watch(invoiceDetailViewModelProvider(widget.invoiceId))
-        .value
-        ?.status;
-    final l10n = lookupAppLocalizations(Locale(languageCode));
-    return invoiceStampLabel(l10n, status ?? InvoiceStatus.sent);
-  }
+  String _stampLabel(String languageCode) =>
+      invoiceStampLabel(lookupAppLocalizations(Locale(languageCode)), _status);
 
   Future<void> _openProfile() async {
     await context.pushNamed(RouteNames.businessProfile);
@@ -117,7 +119,9 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                   StampPlacer(
                     label: _stampLabel(state.languageCode),
                     color: colorFromHex(
-                      state.brandAccentColor ?? BrandSwatch.coral.hex,
+                      invoiceStampInk(state.style.stampColor, _status) ??
+                          state.brandAccentColor ??
+                          BrandSwatch.coral.hex,
                       fallback: context.appColors.primary,
                     ),
                     page: first,
@@ -189,6 +193,10 @@ class _InvoiceCustomizeViewState extends ConsumerState<InvoiceCustomizeView> {
                   ),
                   CustomizeTab.stamp => CustomizeStampTab(
                     style: state.style,
+                    autoHex:
+                        invoiceStampInk(PdfStampColor.auto, _status) ??
+                        BrandSwatch.coral.hex,
+                    invoiceHex: state.brandAccentColor ?? BrandSwatch.coral.hex,
                     onChanged: vm.setStyle,
                   ),
                 },

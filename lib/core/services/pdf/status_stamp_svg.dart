@@ -53,7 +53,7 @@ abstract final class StatusStampSvg {
 
   static String _mm(double v) => '${v.toStringAsFixed(2)}mm';
 
-  /// Circular seal tinted with `currentColor` (set to brand accent in CSS).
+  /// Circular seal tinted with `currentColor` (the stamp ink, set in CSS).
   static String svg(String label) {
     final t = _escape.convert(label.trim().toUpperCase());
     // Long labels (e.g. Partially paid / Bangla) need a smaller center size.
@@ -93,13 +93,13 @@ abstract final class StatusStampSvg {
   /// Placement + shared look for the circular stamp overlay.
   static String css() => '''
 .qb-status-stamp { position: absolute; z-index: 50; pointer-events: none;
-  width: 42mm; height: 42mm; color: var(--brand-accent); opacity: 0.82;
+  width: 42mm; height: 42mm; color: var(--qb-stamp-ink, var(--brand-accent)); opacity: 0.82;
   transform: rotate(-18deg); }
 .qb-stamp-center { top: 42%; left: 50%; }
 .qb-stamp-topRight { top: 18mm; right: 8mm; left: auto; }
 .qb-stamp-bottomRight { bottom: 28mm; top: auto; right: 8mm; left: auto; }
 .qb-stamp-inline { flex: none; align-self: center; margin: 0 auto 0 6mm;
-  color: var(--brand-accent); opacity: 0.82; transform: rotate(-18deg); }
+  color: var(--qb-stamp-ink, var(--brand-accent)); opacity: 0.82; transform: rotate(-18deg); }
 body { position: relative; }
 ''';
 }

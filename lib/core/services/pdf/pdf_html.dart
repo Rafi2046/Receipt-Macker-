@@ -38,7 +38,8 @@ abstract final class PdfHtml {
     final root =
         ':root { --brand-accent: $accent; --brand-accent-soft: $soft; '
         '--brand-deep: ${BrandSwatch.deepFor(accent)}; '
-        '--brand-pair: ${BrandSwatch.pairFor(accent)}; }\n';
+        '--brand-pair: ${BrandSwatch.pairFor(accent)}; '
+        '--qb-stamp-ink: ${doc.stampColor ?? accent}; }\n';
     final stampLabel = doc.stamp;
     final placement = doc.stampPlacement;
     final circular =

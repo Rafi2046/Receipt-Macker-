@@ -56,8 +56,20 @@ void main() {
     );
     expect(html, contains('class="qb-status-stamp qb-stamp-topRight"'));
     expect(html, contains('>PAID</text>'));
-    expect(html, contains('color: var(--brand-accent)'));
+    expect(html, contains('color: var(--qb-stamp-ink, var(--brand-accent))'));
     expect(html, contains('qb-stamp-topRight'));
+  });
+
+  test('the seal ink is the stamp color, else the accent', () {
+    final paid = doc().copyWith(
+      stamp: 'Paid',
+      stampPlacement: StampPlacement.auto,
+    );
+    expect(
+      render(paid.copyWith(stampColor: '#2E7D32')),
+      contains('--qb-stamp-ink: #2E7D32;'),
+    );
+    expect(render(paid), contains('--qb-stamp-ink: #FF5738;'));
   });
 
   test('circular status stamp escapes label text', () {

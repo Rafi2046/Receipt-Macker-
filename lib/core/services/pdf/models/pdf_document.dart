@@ -63,6 +63,9 @@ abstract class PdfDocument with _$PdfDocument {
 
     /// Diameter of the circular seal.
     @Default(42) double stampSizeMm,
+
+    /// Seal ink as CSS hex; null uses the brand accent.
+    String? stampColor,
   }) = _PdfDocument;
 
   /// Small title badge; null when invoice stamp placement is set (incl. none).

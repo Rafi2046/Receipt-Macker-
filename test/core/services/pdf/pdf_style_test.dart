@@ -14,8 +14,22 @@ void main() {
         stampX: 0.2,
         stampY: 0.8,
         stampSize: PdfStampSize.large,
+        stampColor: PdfStampColor.blue,
       );
       expect(PdfStyle.fromJson(style.toJson()), style);
+    });
+
+    test('stamp color is Auto unless saved otherwise', () {
+      expect(const PdfStyle().stampColor, PdfStampColor.auto);
+      // Styles saved before the stamp color existed.
+      expect(
+        PdfStyle.fromJson('{"stampSize":"large"}').stampColor,
+        PdfStampColor.auto,
+      );
+      expect(
+        PdfStyle.fromJson('{"stampColor":"purple"}').stampColor,
+        PdfStampColor.auto,
+      );
     });
 
     test('bad or missing JSON falls back to defaults', () {
@@ -30,7 +44,11 @@ void main() {
     test('sameExceptStamp ignores only the seal', () {
       const a = PdfStyle();
       final moved = a
-          .copyWith(stampX: 0.1, stampSize: PdfStampSize.large)
+          .copyWith(
+            stampX: 0.1,
+            stampSize: PdfStampSize.large,
+            stampColor: PdfStampColor.black,
+          )
           .toggled(PdfPart.stamp, show: false);
       expect(a.sameExceptStamp(moved), isTrue);
       expect(a.sameExceptStamp(a.toggled(PdfPart.logo, show: false)), isFalse);

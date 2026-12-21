@@ -12,6 +12,7 @@ import '../../domain/models/discount_type.dart';
 import '../../domain/models/invoice.dart';
 import '../../domain/models/invoice_status.dart';
 import '../../domain/models/invoice_totals.dart';
+import '../../invoice_stamp_ink.dart';
 import '../../invoice_stamp_label.dart';
 
 /// Builds the printable document of an invoice: every label in the PDF's
@@ -137,6 +138,9 @@ class InvoicePdfMapper {
       stampX: style.stampX,
       stampY: style.stampY,
       stampSizeMm: style.stampSize.mm,
+      stampColor: status == null
+          ? null
+          : invoiceStampInk(style.stampColor, status),
     );
   }
 

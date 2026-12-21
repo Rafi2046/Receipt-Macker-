@@ -8,17 +8,25 @@ import '../../../../../core/services/pdf/models/pdf_style.dart';
 import '../../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../../core/widgets/inputs/app_switch.dart';
 import '../../../../../core/widgets/inputs/segmented_choice.dart';
+import 'stamp_color_row.dart';
 
-/// Paid / Unpaid seal: on or off, its size, and back to the default spot.
+/// Paid / Unpaid seal: on or off, its color, its size, and back to the
+/// default spot.
 /// It is moved by tapping the page above.
 class CustomizeStampTab extends StatelessWidget {
   const CustomizeStampTab({
     required this.style,
+    required this.autoHex,
+    required this.invoiceHex,
     required this.onChanged,
     super.key,
   });
 
   final PdfStyle style;
+
+  /// What the Auto ink prints for this invoice, and the invoice color.
+  final String autoHex;
+  final String invoiceHex;
   final ValueChanged<PdfStyle> onChanged;
 
   @override
@@ -68,6 +76,13 @@ class CustomizeStampTab extends StatelessWidget {
               ],
             ),
           ),
+          StampColorRow(
+            selected: style.stampColor,
+            autoHex: autoHex,
+            invoiceHex: invoiceHex,
+            onSelected: (c) => onChanged(style.copyWith(stampColor: c)),
+          ),
+          const SizedBox(height: AppSpacing.md),
           SegmentedChoice<PdfStampSize>(
             value: style.stampSize,
             onChanged: (size) => onChanged(style.copyWith(stampSize: size)),
