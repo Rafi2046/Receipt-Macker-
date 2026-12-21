@@ -99,12 +99,13 @@ class _Chip extends StatelessWidget {
       label: Text(context.l10n.templateCategoryName(category)),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: colors.primary.withValues(alpha: 0.15),
+      selectedColor: colors.ink,
+      checkmarkColor: colors.onInk,
       labelStyle: context.textStyles.labelLarge?.copyWith(
-        color: selected ? colors.primary : colors.textSecondary,
+        color: selected ? colors.onInk : colors.textSecondary,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
-      side: BorderSide(color: selected ? colors.primary : colors.border),
+      side: BorderSide(color: selected ? colors.ink : colors.border),
       backgroundColor: colors.surface,
     );
   }

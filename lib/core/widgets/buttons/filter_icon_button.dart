@@ -25,9 +25,9 @@ class FilterIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: active ? colors.primary.withValues(alpha: 0.12) : colors.surface,
+        color: active ? colors.ink : colors.surface,
         shape: CircleBorder(
-          side: BorderSide(color: active ? colors.primary : colors.border),
+          side: BorderSide(color: active ? colors.ink : colors.border),
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -40,7 +40,7 @@ class FilterIconButton extends StatelessWidget {
                 Icon(
                   AppIcons.filter,
                   size: AppSizes.iconRow,
-                  color: active ? colors.primary : colors.textSecondary,
+                  color: active ? colors.onInk : colors.textSecondary,
                 ),
                 if (active)
                   Positioned(

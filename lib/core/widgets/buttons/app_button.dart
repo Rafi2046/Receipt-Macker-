@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../constants/app_opacity.dart';
 import '../../constants/app_sizes.dart';
 
 enum AppButtonVariant { primary, secondary, tonal, text, danger }
@@ -50,8 +49,8 @@ class AppButton extends StatelessWidget {
         icon: leading,
         label: text,
         style: FilledButton.styleFrom(
-          backgroundColor: colors.primary.withValues(alpha: AppOpacity.tint),
-          foregroundColor: colors.primary,
+          backgroundColor: colors.primarySoft,
+          foregroundColor: colors.onPrimarySoft,
         ),
       ),
       AppButtonVariant.text => TextButton.icon(

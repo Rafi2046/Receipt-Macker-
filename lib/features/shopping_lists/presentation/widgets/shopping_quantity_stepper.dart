@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
-import '../../../../core/constants/app_opacity.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 
@@ -92,15 +91,17 @@ class _StepButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: colors.primary.withValues(
-            alpha: onPressed == null ? 0 : AppOpacity.tint,
-          ),
+          color: onPressed == null
+              ? colors.primarySoft.withValues(alpha: 0)
+              : colors.primarySoft,
           border: Border.all(color: colors.border),
         ),
         child: Icon(
           icon,
           size: AppSizes.iconSm,
-          color: onPressed == null ? colors.textSecondary : colors.primary,
+          color: onPressed == null
+              ? colors.textSecondary
+              : colors.onPrimarySoft,
         ),
       ),
     );

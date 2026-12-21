@@ -10,7 +10,11 @@ import 'running_under_test.dart';
 /// Banner for the invoice, client and item lists. Hidden for Pro, in tests,
 /// and when the ad fails to load.
 class ListAdBanner extends ConsumerStatefulWidget {
-  const ListAdBanner({super.key});
+  const ListAdBanner({this.bottomGap = 0, super.key});
+
+  /// Free space under a shown ad, so nothing (such as the tab bar's create
+  /// button) ever covers it. Not added while no ad shows.
+  final double bottomGap;
 
   @override
   ConsumerState<ListAdBanner> createState() => _ListAdBannerState();
@@ -83,6 +87,7 @@ class _ListAdBannerState extends ConsumerState<ListAdBanner> {
       color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         top: false,
+        minimum: EdgeInsets.only(bottom: widget.bottomGap),
         child: Align(
           heightFactor: 1,
           child: SizedBox(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/theme_reveal.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
@@ -78,7 +79,9 @@ class SettingsAppearanceGroup extends ConsumerWidget {
               options: themes,
               selected: state.theme,
             );
-            if (picked != null) await vm.setTheme(picked);
+            if (picked == null || picked == state.theme) return;
+            if (!context.mounted) return;
+            await ThemeReveal.run(context, () => vm.setTheme(picked));
           },
         ),
       ],

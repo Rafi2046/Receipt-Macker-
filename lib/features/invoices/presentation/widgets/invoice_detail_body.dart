@@ -4,16 +4,14 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
-import '../../../../core/widgets/layout/app_card.dart';
-import '../../../../core/widgets/layout/app_divider.dart';
 import '../../../../core/widgets/layout/section_header.dart';
 import '../../../payments/presentation/widgets/invoice_payments_section.dart';
 import '../view_models/invoice_detail_state.dart';
 import 'bill_to_card.dart';
 import 'invoice_detail_header.dart';
-import 'line_item_row.dart';
-import 'totals_summary.dart';
+import 'invoice_receipt_card.dart';
 
 /// Read-only invoice: header, bill to, lines, totals and notes.
 class InvoiceDetailBody extends StatelessWidget {
@@ -30,6 +28,7 @@ class InvoiceDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final invoice = state.invoice;
+    final format = AppFormatters(Localizations.localeOf(context).languageCode);
     final notes = [
       (l10n.fieldNotes, invoice.notes),
       (l10n.fieldTerms, invoice.terms),
@@ -43,33 +42,20 @@ class InvoiceDetailBody extends StatelessWidget {
         AppButton(
           label: l10n.previewAndShare,
           icon: AppIcons.pdf,
+          variant: AppButtonVariant.tonal,
           expand: true,
           onPressed: onPreview,
         ),
         _Header(title: l10n.sectionBillTo),
         BillToCard(billTo: invoice.billTo),
-        _Header(title: l10n.itemsTitle),
-        AppCard(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            children: [
-              for (final (i, line) in invoice.lines.indexed) ...[
-                if (i > 0) const AppDivider(spacing: AppSpacing.xxs),
-                LineItemRow(
-                  line: line,
-                  totals: state.totals.lines[i],
-                  currencyCode: invoice.currencyCode,
-                ),
-              ],
-            ],
+        _Header(
+          title: l10n.itemsTitle,
+          trailing: l10n.editorItemsCount(
+            invoice.lines.length,
+            format.integer(invoice.lines.length),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TotalsSummary(
-          totals: state.totals,
-          taxRateBasisPoints: invoice.taxRateBasisPoints,
-          taxInclusive: invoice.taxInclusive,
-        ),
+        InvoiceReceiptCard(state: state),
         InvoicePaymentsSection(state: state),
         for (final (label, text) in notes) ...[
           _Header(title: label),
@@ -81,16 +67,34 @@ class InvoiceDetailBody extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.title});
+  const _Header({required this.title, this.trailing});
 
   final String title;
 
+  /// Small muted note at the end, such as the item count.
+  final String? trailing;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(
-      top: AppSpacing.sectionGap,
-      bottom: AppSpacing.sm,
-    ),
-    child: SectionHeader(title: title),
-  );
+  Widget build(BuildContext context) {
+    final note = trailing;
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: AppSpacing.sectionGap,
+        bottom: AppSpacing.sm,
+      ),
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          Expanded(child: SectionHeader(title: title)),
+          if (note != null)
+            Text(
+              note,
+              style: context.textStyles.labelMedium?.copyWith(
+                color: context.appColors.textSecondary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

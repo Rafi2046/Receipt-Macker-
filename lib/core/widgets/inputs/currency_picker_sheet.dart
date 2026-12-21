@@ -141,9 +141,7 @@ class _CurrencyTile extends StatelessWidget {
     final colors = context.appColors;
     final symbol = AppFormatters.currencySymbol(code);
     return Material(
-      color: selected
-          ? colors.primary.withValues(alpha: 0.1)
-          : colors.surfaceAlt,
+      color: selected ? colors.primarySoft : colors.surfaceAlt,
       borderRadius: BorderRadius.circular(AppSpacing.lg),
       child: InkWell(
         onTap: onTap,
@@ -165,7 +163,9 @@ class _CurrencyTile extends StatelessWidget {
                       code,
                       style: context.textStyles.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: selected ? colors.primary : colors.textPrimary,
+                        color: selected
+                            ? colors.onPrimarySoft
+                            : colors.textPrimary,
                       ),
                     ),
                     Text(
@@ -183,7 +183,7 @@ class _CurrencyTile extends StatelessWidget {
                 symbol,
                 style: context.textStyles.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: selected ? colors.primary : colors.textPrimary,
+                  color: selected ? colors.onPrimarySoft : colors.textPrimary,
                 ),
               ),
               if (selected) ...[

@@ -49,7 +49,9 @@ class LineItemRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          // The amount sits on the name's baseline, not a few pixels above.
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           spacing: AppSpacing.md,
           children: [
             Expanded(

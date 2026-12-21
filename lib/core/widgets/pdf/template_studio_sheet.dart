@@ -338,19 +338,17 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected
-              ? colors.primary.withValues(alpha: 0.12)
-              : colors.surfaceAlt,
+          color: selected ? colors.ink : colors.surfaceAlt,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? colors.primary : colors.border,
+            color: selected ? colors.ink : colors.border,
             width: selected ? 1.5 : 1,
           ),
         ),
         child: Text(
           label,
           style: context.textStyles.labelMedium?.copyWith(
-            color: selected ? colors.primary : colors.textSecondary,
+            color: selected ? colors.onInk : colors.textSecondary,
             fontWeight: selected ? FontWeight.bold : FontWeight.w500,
           ),
         ),

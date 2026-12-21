@@ -38,18 +38,14 @@ class FilterPill extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             decoration: BoxDecoration(
-              color: selected
-                  ? colors.primary.withValues(alpha: 0.12)
-                  : colors.surface,
+              color: selected ? colors.ink : colors.surface,
               borderRadius: AppRadius.chip,
-              border: Border.all(
-                color: selected ? colors.primary : colors.border,
-              ),
+              border: Border.all(color: selected ? colors.ink : colors.border),
             ),
             child: Text(
               label,
               style: context.textStyles.labelLarge?.copyWith(
-                color: selected ? colors.primary : colors.textSecondary,
+                color: selected ? colors.onInk : colors.textSecondary,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),

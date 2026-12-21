@@ -5,12 +5,14 @@ import '../../constants/app_icons.dart';
 import '../../constants/app_opacity.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_spacing.dart';
+import 'cradle_dock_painter.dart';
 import 'nav_bar_create_button.dart';
 import 'nav_bar_tab.dart';
-import 'notched_dock_painter.dart';
 
-/// Floating pill dock with a notch in the middle: two tabs, the create
-/// button floating in the notch, two tabs. The selected tab gets a colored
+/// Floating pill dock: two tabs, the create button in a raised round
+/// cradle in the middle, two tabs. Only the dock itself takes layout space
+/// ([reservedHeight]); the cradle and button rise over the page above it
+/// ([overlap]), so the page shows on both sides of the button. The selected tab gets a colored
 /// circle that animates in.
 class AppNavBar extends StatelessWidget {
   const AppNavBar({
@@ -35,8 +37,18 @@ class AppNavBar extends StatelessWidget {
     AppIcons.clients,
   ];
 
-  /// The notch leaves a small ring of space around the create button.
-  static const double _notchRadius = AppSizes.navCreateSize / 2 + AppSpacing.sm;
+  /// The cradle leaves a small ring of dock around the create button.
+  static const double _cradleRadius =
+      AppSizes.navCreateSize / 2 + AppSpacing.sm;
+
+  /// How far the button and cradle rise above the dock, over the page.
+  static const double overlap = AppSizes.navCreateSize / 2;
+
+  /// Height the page must leave free at the bottom for the dock.
+  static double reservedHeight(BuildContext context) =>
+      AppSizes.navDockHeight +
+      AppSpacing.md +
+      MediaQuery.paddingOf(context).bottom;
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +78,11 @@ class AppNavBar extends StatelessWidget {
               Positioned.fill(
                 top: AppSizes.navCreateSize / 2,
                 child: CustomPaint(
-                  painter: NotchedDockPainter(
+                  painter: CradleDockPainter(
                     color: colors.surface,
                     borderColor: colors.border,
                     shadowColor: colors.shadowOf(AppOpacity.shadow * 3),
-                    notchRadius: _notchRadius,
+                    cradleRadius: _cradleRadius,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -80,7 +92,7 @@ class AppNavBar extends StatelessWidget {
                       children: [
                         tab(0),
                         tab(1),
-                        const SizedBox(width: _notchRadius * 2),
+                        const SizedBox(width: _cradleRadius * 2),
                         tab(2),
                         tab(3),
                       ],

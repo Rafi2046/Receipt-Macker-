@@ -51,6 +51,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tabs = showsTabBar(path);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -60,27 +61,49 @@ class AppShell extends StatelessWidget {
       child: Scaffold(
         // Pages show their own snackbars. Without this messenger the shell
         // scaffold would draw them over a Save bar.
-        body: Column(
+        // The page runs down to the dock; the create button and its
+        // cradle rise over the page, which shows on both sides of them.
+        body: Stack(
           children: [
-            Expanded(child: ScaffoldMessenger(child: shell)),
-            if (path == RouteNames.invoicesPath ||
-                path == RouteNames.quotesPath)
-              const ListAdBanner(),
-            if (showsTabBar(path))
-              AppNavBar(
-                index: shell.currentIndex,
-                labels: [
-                  l10n.navHome,
-                  l10n.invoicesTitle,
-                  l10n.quotesTitle,
-                  l10n.clientsTitle,
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: tabs ? AppNavBar.reservedHeight(context) : 0,
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    // The dock already keeps clear of the system bar, so
+                    // pages must not add that space again above it.
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeBottom: tabs,
+                      child: ScaffoldMessenger(child: shell),
+                    ),
+                  ),
+                  if (path == RouteNames.invoicesPath ||
+                      path == RouteNames.quotesPath)
+                    ListAdBanner(bottomGap: tabs ? AppNavBar.overlap : 0),
                 ],
-                createLabel: l10n.createChooseTitle,
-                onSelected: (index) => shell.goBranch(
-                  index,
-                  initialLocation: index == shell.currentIndex,
+              ),
+            ),
+            if (tabs)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: AppNavBar(
+                  index: shell.currentIndex,
+                  labels: [
+                    l10n.navHome,
+                    l10n.invoicesTitle,
+                    l10n.quotesTitle,
+                    l10n.clientsTitle,
+                  ],
+                  createLabel: l10n.createChooseTitle,
+                  onSelected: (index) => shell.goBranch(
+                    index,
+                    initialLocation: index == shell.currentIndex,
+                  ),
+                  onCreate: () => CreateChoiceSheet.show(context),
                 ),
-                onCreate: () => CreateChoiceSheet.show(context),
               ),
           ],
         ),

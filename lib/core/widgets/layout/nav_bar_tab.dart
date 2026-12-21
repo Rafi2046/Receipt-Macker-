@@ -49,12 +49,12 @@ class NavBarTab extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: selected
-                        ? colors.primary
-                        : colors.primary.withValues(alpha: 0),
+                        ? colors.ink
+                        : colors.ink.withValues(alpha: 0),
                     boxShadow: selected
                         ? [
                             BoxShadow(
-                              color: colors.primary.withValues(alpha: 0.35),
+                              color: colors.shadowOf(0.35),
                               blurRadius: AppSpacing.md,
                               offset: const Offset(0, AppSpacing.xs),
                             ),
@@ -64,7 +64,7 @@ class NavBarTab extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: AppSizes.navIconSize,
-                    color: selected ? colors.onPrimary : colors.textSecondary,
+                    color: selected ? colors.onInk : colors.textSecondary,
                   ),
                 ),
               ),

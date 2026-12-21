@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_colors.dart';
-import '../../../../core/constants/app_opacity.dart';
 import '../../../../core/constants/app_radius.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/display/amount_text.dart';
-import '../../../../core/widgets/layout/app_card.dart';
 import '../../domain/models/invoice_totals.dart';
+import 'invoice_paid_progress.dart';
 
-/// Subtotal, discount, tax, shipping and total. Rows that are zero are left
-/// out, except subtotal and total. Paid and balance show once a payment
-/// exists (M6).
+/// Subtotal, discount, tax, shipping and the total on a navy ink band.
+/// Rows that are zero are left out, except subtotal and total. Once a
+/// payment exists, [InvoicePaidProgress] follows. No card of its own: it
+/// sits inside the invoice's receipt card.
 class TotalsSummary extends StatelessWidget {
   const TotalsSummary({
     required this.totals,
@@ -34,7 +34,8 @@ class TotalsSummary extends StatelessWidget {
         : AppFormatters(Localizations.localeOf(context).languageCode)
               .percent(rate);
     final t = totals;
-    return AppCard(
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         spacing: AppSpacing.sm,
         children: [
@@ -69,19 +70,7 @@ class TotalsSummary extends StatelessWidget {
             minor: t.total,
             currency: t.currencyCode,
           ),
-          if (t.paid != 0) ...[
-            _Row(
-              label: l10n.totalPaid,
-              minor: -t.paid,
-              currency: t.currencyCode,
-            ),
-            _Row(
-              label: l10n.totalBalance,
-              minor: t.balance,
-              currency: t.currencyCode,
-              strong: true,
-            ),
-          ],
+          if (t.paid != 0) InvoicePaidProgress(totals: t),
         ],
       ),
     );
@@ -93,22 +82,20 @@ class _Row extends StatelessWidget {
     required this.label,
     required this.minor,
     required this.currency,
-    this.strong = false,
   });
 
   final String label;
   final int minor;
   final String currency;
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
-    final style = strong
-        ? context.textStyles.titleMedium
-        : context.textStyles.bodyMedium?.copyWith(
-            color: context.appColors.textSecondary,
-          );
+    final style = context.textStyles.bodyMedium?.copyWith(
+      color: context.appColors.textSecondary,
+    );
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       spacing: AppSpacing.md,
       children: [
         Expanded(child: Text(label, style: style)),
@@ -118,7 +105,6 @@ class _Row extends StatelessWidget {
             child: AmountText(
               minor: minor,
               currencyCode: currency,
-              size: strong ? AmountTextSize.lg : AmountTextSize.md,
               alignment: AlignmentDirectional.centerEnd,
             ),
           ),
@@ -128,7 +114,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// The grand total on a tinted band, so it reads first.
+/// The grand total on a navy ink band, so it reads first without adding
+/// more coral to the screen.
 class _TotalBand extends StatelessWidget {
   const _TotalBand({
     required this.label,
@@ -145,7 +132,7 @@ class _TotalBand extends StatelessWidget {
     final colors = context.appColors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: AppOpacity.tint),
+        color: colors.ink,
         borderRadius: AppRadius.input,
       ),
       child: Padding(
@@ -154,12 +141,15 @@ class _TotalBand extends StatelessWidget {
           vertical: AppSpacing.md,
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           spacing: AppSpacing.md,
           children: [
             Expanded(
               child: Text(
                 label,
                 style: context.textStyles.titleSmall?.copyWith(
+                  color: colors.onInk,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -171,7 +161,7 @@ class _TotalBand extends StatelessWidget {
                   minor: minor,
                   currencyCode: currency,
                   size: AmountTextSize.lg,
-                  color: colors.primary,
+                  color: colors.onInk,
                   alignment: AlignmentDirectional.centerEnd,
                 ),
               ),

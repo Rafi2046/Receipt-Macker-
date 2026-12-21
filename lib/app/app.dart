@@ -11,6 +11,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'monetization_starter.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
+import 'theme/theme_reveal.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -23,6 +24,9 @@ class App extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      // No colour cross-fade: it rebuilds every widget on every frame and
+      // fights the theme reveal. ThemeReveal shows the change instead.
+      themeAnimationDuration: Duration.zero,
       themeMode: switch (settings.theme) {
         AppThemePreference.system => ThemeMode.system,
         AppThemePreference.light => ThemeMode.light,
@@ -37,8 +41,9 @@ class App extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: ref.watch(appRouterProvider),
-      builder: (context, child) =>
-          MonetizationStarter(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => ThemeReveal(
+        child: MonetizationStarter(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

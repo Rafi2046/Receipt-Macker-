@@ -89,7 +89,7 @@ class _HomeSettingsAvatar extends ConsumerWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: context.appColors.primary.withValues(alpha: 0.35),
+                color: context.appColors.primarySoft,
                 width: 1.5,
               ),
             ),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../constants/app_opacity.dart';
 import '../../constants/app_sizes.dart';
 import '../../constants/app_spacing.dart';
 import '../../utils/initials.dart';
@@ -23,7 +22,7 @@ class AvatarInitials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = context.appColors.primary;
+    final colors = context.appColors;
     return Semantics(
       label: semanticLabel,
       excludeSemantics: true,
@@ -34,13 +33,15 @@ class AvatarInitials extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: primary.withValues(alpha: AppOpacity.tint),
+          color: colors.primarySoft,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             Initials.of(name),
-            style: context.textStyles.labelLarge?.copyWith(color: primary),
+            style: context.textStyles.labelLarge?.copyWith(
+              color: colors.onPrimarySoft,
+            ),
           ),
         ),
       ),

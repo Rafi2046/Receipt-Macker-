@@ -342,6 +342,8 @@
   "totalTotal": "মোট",
   "totalPaid": "পরিশোধিত",
   "totalBalance": "বাকি",
+  "paidInFull": "সম্পূর্ণ পরিশোধিত",
+  "paidOfTotal": "{total} এর মধ্যে {paid} পরিশোধিত",
   "invoiceSaved": "ইনভয়েস সংরক্ষিত হয়েছে",
   "invoiceDeleted": "ইনভয়েস মুছে ফেলা হয়েছে",
   "invoiceDeleteTitle": "এই ইনভয়েস মুছবেন?",

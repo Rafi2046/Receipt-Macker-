@@ -7,6 +7,7 @@ import '../../../../core/utils/extensions/l10n_extension.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/display/avatar_initials.dart';
+import '../../../../core/widgets/display/icon_badge.dart';
 import '../../../../core/widgets/layout/app_card.dart';
 import '../../domain/models/bill_to.dart';
 
@@ -36,14 +37,23 @@ class BillToCard extends StatelessWidget {
         child: Row(
           spacing: AppSpacing.md,
           children: [
-            Icon(AppIcons.client, color: context.appColors.primary),
+            IconBadge(
+              icon: AppIcons.client,
+              color: choose == null
+                  ? context.appColors.textSecondary
+                  : context.appColors.primary,
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     choose == null ? l10n.noClient : l10n.chooseClient,
-                    style: context.textStyles.titleSmall,
+                    style: context.textStyles.titleSmall?.copyWith(
+                      color: choose == null
+                          ? context.appColors.textSecondary
+                          : null,
+                    ),
                   ),
                   if (choose != null)
                     Text(

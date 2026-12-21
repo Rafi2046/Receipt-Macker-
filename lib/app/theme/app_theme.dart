@@ -140,7 +140,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.surface,
-        indicatorColor: c.primary.withValues(alpha: 0.16),
+        indicatorColor: c.primarySoft,
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
         height: AppSizes.navBarHeight,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,

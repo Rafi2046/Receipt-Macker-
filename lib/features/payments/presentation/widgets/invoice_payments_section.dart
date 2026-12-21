@@ -9,22 +9,20 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/errors/result.dart';
 import '../../../../core/utils/extensions/failure_message_extension.dart';
 import '../../../../core/utils/extensions/l10n_extension.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
-import '../../../../core/widgets/buttons/app_icon_button.dart';
-import '../../../../core/widgets/display/amount_text.dart';
 import '../../../../core/widgets/feedback/app_snackbar.dart';
 import '../../../../core/widgets/feedback/confirm_dialog.dart';
 import '../../../../core/widgets/feedback/error_view.dart';
 import '../../../../core/widgets/feedback/loading_view.dart';
 import '../../../../core/widgets/layout/app_card.dart';
+import '../../../../core/widgets/layout/app_divider.dart';
 import '../../../../core/widgets/layout/section_header.dart';
 import '../../../invoices/presentation/view_models/invoice_detail_state.dart';
 import '../../domain/models/payment.dart';
 import '../../providers.dart';
-import '../payment_method_label.dart';
 import '../view_models/invoice_payments_provider.dart';
 import 'payment_sheet.dart';
+import 'payment_tile.dart';
 
 /// Payments on an invoice, with record, edit and delete.
 class InvoicePaymentsSection extends ConsumerWidget {
@@ -159,78 +157,26 @@ class _List extends StatelessWidget {
       );
     }
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.xs,
+        AppSpacing.xs,
+      ),
       child: Column(
         children: [
-          for (final payment in payments)
-            _PaymentTile(
+          for (final (i, payment) in payments.indexed) ...[
+            if (i > 0) const AppDivider(spacing: AppSpacing.xxs),
+            PaymentTile(
               payment: payment,
               currencyCode: currencyCode,
               onEdit: () => onEdit(payment.id),
               onDelete: () => onDelete(payment),
               onReceipt: () => onReceipt(payment.id),
             ),
+          ],
         ],
       ),
-    );
-  }
-}
-
-class _PaymentTile extends StatelessWidget {
-  const _PaymentTile({
-    required this.payment,
-    required this.currencyCode,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onReceipt,
-  });
-
-  final Payment payment;
-  final String currencyCode;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final VoidCallback onReceipt;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final format = AppFormatters(Localizations.localeOf(context).languageCode);
-    final secondary = context.textStyles.bodySmall?.copyWith(
-      color: context.appColors.textSecondary,
-    );
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AmountText(
-                minor: payment.amountMinor,
-                currencyCode: currencyCode,
-              ),
-              Text(
-                '${format.calendarDate(payment.paidOn)} · ${payment.method.label(l10n)}',
-                style: secondary,
-              ),
-            ],
-          ),
-        ),
-        AppIconButton(
-          icon: AppIcons.receipt,
-          semanticLabel: l10n.openReceipt,
-          onPressed: onReceipt,
-        ),
-        AppIconButton(
-          icon: AppIcons.edit,
-          semanticLabel: l10n.edit,
-          onPressed: onEdit,
-        ),
-        AppIconButton(
-          icon: AppIcons.delete,
-          semanticLabel: l10n.delete,
-          onPressed: onDelete,
-        ),
-      ],
     );
   }
 }

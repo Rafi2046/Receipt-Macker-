@@ -33,6 +33,12 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onPanel,
     required this.onPanelMuted,
     required this.shadow,
+    required this.ink,
+    required this.onInk,
+    required this.onInkMuted,
+    required this.onInkDanger,
+    required this.primarySoft,
+    required this.onPrimarySoft,
   });
 
   factory AppColors.light() => const AppColors(
@@ -56,10 +62,19 @@ class AppColors extends ThemeExtension<AppColors> {
     heroEnd: Color(0xFFBF3415),
     onHero: Color(0xFFFFFFFF),
     onHeroMuted: Color(0xEEFFFFFF),
-    panel: Color(0xFF111827),
+    panel: Color(0xFF1C2541),
     onPanel: Color(0xFFFFFFFF),
-    onPanelMuted: Color(0xFF9CA3AF),
+    onPanelMuted: Color(0xFFA9B1C6),
     shadow: Color(0xFF111827),
+    // Navy ink from the "Navy + Orange" palette; soft peach from "Peach
+    // Sorbet" (owner's color plate doc).
+    ink: Color(0xFF1C2541),
+    onInk: Color(0xFFFFFFFF),
+    onInkMuted: Color(0xFFA9B1C6),
+    // Cherry Cola from the plate: the regular danger red is too dark on navy.
+    onInkDanger: Color(0xFFFF6B7A),
+    primarySoft: Color(0xFFFFD6C2),
+    onPrimarySoft: Color(0xFF7A2E1E),
   );
 
   /// Soft charcoal, not pure black: layered greys so cards lift off the
@@ -85,11 +100,19 @@ class AppColors extends ThemeExtension<AppColors> {
     heroEnd: Color(0xFF1B1D21),
     onHero: Color(0xFFFFFFFF),
     onHeroMuted: Color(0xFF9EA3AB),
-    panel: Color(0xFF22252A),
+    panel: Color(0xFF232E52),
     onPanel: Color(0xFFF5F6F7),
-    onPanelMuted: Color(0xFF9EA3AB),
+    onPanelMuted: Color(0xFFA9B1C6),
     // A shadow cannot darken a near-black page; a light one would glow.
     shadow: Color(0x00000000),
+    // A touch lighter than the light-theme navy so it lifts off the page.
+    ink: Color(0xFF232E52),
+    onInk: Color(0xFFF5F6F7),
+    onInkMuted: Color(0xFFA9B1C6),
+    // Cherry Cola from the plate: the regular danger red is too dark on navy.
+    onInkDanger: Color(0xFFFF6B7A),
+    primarySoft: Color(0xFF3A2018),
+    onPrimarySoft: Color(0xFFFFA98A),
   );
 
   final Color primary, onPrimary, secondary, onSecondary;
@@ -98,13 +121,21 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color success, warning, danger, onDanger, info, neutral;
   final Color heroStart, heroEnd, onHero, onHeroMuted;
 
-  /// A deep card that stays dark in both themes (Home's outstanding total).
+  /// A deep navy card that stays dark in both themes (Home's outstanding
+  /// total, Pro cards, paywall). Same navy as [ink].
   final Color panel, onPanel, onPanelMuted;
 
   /// Drop-shadow color: dark ink in light mode, none in dark mode. Read it
   /// through [shadowOf], never `shadow.withValues(alpha: …)`, which would
   /// turn the transparent dark-mode value back into a visible shadow.
   final Color shadow;
+
+  /// Deep navy for premium surfaces (invoice header, total band): the calm
+  /// partner to the coral, so coral stays for the one main action.
+  final Color ink, onInk, onInkMuted, onInkDanger;
+
+  /// Soft peach behind tonal buttons and pills, with its own dark text.
+  final Color primarySoft, onPrimarySoft;
 
   /// [shadow] at [opacity]; stays fully transparent in dark mode.
   Color shadowOf(double opacity) =>
@@ -136,6 +167,12 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? onPanel,
     Color? onPanelMuted,
     Color? shadow,
+    Color? ink,
+    Color? onInk,
+    Color? onInkMuted,
+    Color? onInkDanger,
+    Color? primarySoft,
+    Color? onPrimarySoft,
   }) => AppColors(
     primary: primary ?? this.primary,
     onPrimary: onPrimary ?? this.onPrimary,
@@ -161,6 +198,12 @@ class AppColors extends ThemeExtension<AppColors> {
     onPanel: onPanel ?? this.onPanel,
     onPanelMuted: onPanelMuted ?? this.onPanelMuted,
     shadow: shadow ?? this.shadow,
+    ink: ink ?? this.ink,
+    onInk: onInk ?? this.onInk,
+    onInkMuted: onInkMuted ?? this.onInkMuted,
+    onInkDanger: onInkDanger ?? this.onInkDanger,
+    primarySoft: primarySoft ?? this.primarySoft,
+    onPrimarySoft: onPrimarySoft ?? this.onPrimarySoft,
   );
 
   @override
@@ -192,6 +235,12 @@ class AppColors extends ThemeExtension<AppColors> {
       onPanel: mix(onPanel, other.onPanel),
       onPanelMuted: mix(onPanelMuted, other.onPanelMuted),
       shadow: mix(shadow, other.shadow),
+      ink: mix(ink, other.ink),
+      onInk: mix(onInk, other.onInk),
+      onInkMuted: mix(onInkMuted, other.onInkMuted),
+      onInkDanger: mix(onInkDanger, other.onInkDanger),
+      primarySoft: mix(primarySoft, other.primarySoft),
+      onPrimarySoft: mix(onPrimarySoft, other.onPrimarySoft),
     );
   }
 }
